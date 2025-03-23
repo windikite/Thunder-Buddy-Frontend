@@ -8,6 +8,9 @@ import AuthRedirect from './app/components/AuthRedirect';
 import { AppProvider, useAppContext } from './app/context/AppContext.jsx';
 import { QueryClient, QueryClientProvider } from 'react-query';
 import MainTabs from './app/components/MainTabs';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ThemeProvider } from '@shopify/restyle';
+import { theme } from './app/stylesheets/theme';
 
 const Stack = createNativeStackNavigator();
 
@@ -16,7 +19,7 @@ const linking = {
     'http://localhost:8081',
     'exp://192.168.1.59:8081',
     'myapp://',
-    Linking.createURL('/')
+    Linking.createURL('/'),
   ],
   config: {
     screens: {
@@ -27,7 +30,7 @@ const linking = {
           Home: 'home',
           Alerts: 'alerts',
           Social: 'social',
-          Notifications: 'notifications'
+          Notifications: 'notifications',
         },
       },
     },
@@ -37,7 +40,10 @@ const linking = {
 function RootNavigator() {
   const { user } = useAppContext();
   return (
-    <Stack.Navigator initialRouteName="LogIn" screenOptions={{ headerShown: false }}>
+    <Stack.Navigator
+      initialRouteName="LogIn"
+      screenOptions={{ headerShown: false }}
+    >
       {!user ? (
         <>
           <Stack.Screen name="LogIn" component={LogIn} />
@@ -47,22 +53,25 @@ function RootNavigator() {
         <Stack.Screen name="Main" component={MainTabs} />
       )}
     </Stack.Navigator>
-   );
+  );
 }
-
 
 const queryClient = new QueryClient();
 
 export default function App() {
   return (
     <PaperProvider>
-      <QueryClientProvider client={queryClient}>
-        <AppProvider>
-          <NavigationContainer linking={linking}>
-            <RootNavigator />
-          </NavigationContainer>
-        </AppProvider>
-    </QueryClientProvider>
+      <ThemeProvider theme={theme}>
+        <SafeAreaProvider>
+          <QueryClientProvider client={queryClient}>
+            <AppProvider>
+              <NavigationContainer linking={linking}>
+                <RootNavigator />
+              </NavigationContainer>
+            </AppProvider>
+          </QueryClientProvider>
+        </SafeAreaProvider>
+      </ThemeProvider>
     </PaperProvider>
   );
 }

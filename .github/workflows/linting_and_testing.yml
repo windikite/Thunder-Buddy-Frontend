@@ -9,6 +9,11 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    
+    # Add environment variables from GitHub secrets
+    env:
+      AUTH_DOMAIN: ${{ secrets.AUTH_DOMAIN }}
+      CLIENT_ID: ${{ secrets.CLIENT_ID }}
 
     strategy:
       matrix:
