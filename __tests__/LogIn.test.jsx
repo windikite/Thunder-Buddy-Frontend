@@ -1,3 +1,11 @@
+// Mock process.env variables before other imports
+// This needs to be at the top to ensure it's available for any modules that use it
+process.env = {
+  ...process.env,
+  AUTH_DOMAIN: 'dev-qzpcmpfoi3fsel2m.us.auth0.com',
+  CLIENT_ID: 'XlAEXGKnk0B4mlVl8EPHCl16HlXhfASQ',
+};
+
 import {
   jest,
   describe,
@@ -84,12 +92,6 @@ beforeAll(() => {
 afterAll(() => {
   console.log.mockRestore();
 });
-
-// Update mock for auth0-config - line 34
-jest.mock('../auth0-config', () => ({
-  AUTH_DOMAIN: 'dev-qzpcmpfoi3fsel2m.us.auth0.com',
-  CLIENT_ID: 'XlAEXGKnk0B4mlVl8EPHCl16HlXhfASQ',
-}), { virtual: true });
 
 // Mock navigation
 const mockNavigate = jest.fn();

@@ -6,13 +6,12 @@ import * as WebBrowser from 'expo-web-browser';
 import { useNavigation } from '@react-navigation/native';
 import { Box, Text } from '../stylesheets/RestyleComponents'; 
 import { theme } from '../stylesheets/theme';
-import { AUTH_DOMAIN, CLIENT_ID } from '../../auth0-config';
 
 WebBrowser.maybeCompleteAuthSession();
 
-// Fallback values in case environment variables are not set
-const authDomain = AUTH_DOMAIN || 'dev-qzpcmpfoi3fsel2m.us.auth0.com';
-const clientId = CLIENT_ID || 'XlAEXGKnk0B4mlVl8EPHCl16HlXhfASQ';
+// Use environment variables with fallbacks for CI environments
+const AUTH_DOMAIN = process.env.AUTH_DOMAIN || 'dev-qzpcmpfoi3fsel2m.us.auth0.com';
+const CLIENT_ID = process.env.CLIENT_ID || 'XlAEXGKnk0B4mlVl8EPHCl16HlXhfASQ';
 
 export default function LogIn() {
   const navigation = useNavigation();
@@ -30,17 +29,17 @@ export default function LogIn() {
 
   const [request, response, promptAsync] = AuthSession.useAuthRequest(
     {
-      clientId: clientId,
+      clientId: CLIENT_ID,
       scopes: ['openid', 'profile', 'email'],
       redirectUri,
       responseType: AuthSession.ResponseType.Code,
       extraParams: {
-        audience: `https://${authDomain}/api/v2/`
+        audience: `https://${AUTH_DOMAIN}/api/v2/`
       },
     },
     {
-      authorizationEndpoint: `https://${authDomain}/authorize`,
-      tokenEndpoint: `https://${authDomain}/oauth/token`,
+      authorizationEndpoint: `https://${AUTH_DOMAIN}/authorize`,
+      tokenEndpoint: `https://${AUTH_DOMAIN}/oauth/token`,
     }
   );
 
@@ -66,13 +65,13 @@ export default function LogIn() {
     console.log("Initiating auth session...");
     if (Platform.OS === 'web') {
       const params = new URLSearchParams({
-        client_id: clientId,
+        client_id: CLIENT_ID,
         scope: 'openid profile email',
         response_type: 'code',
         redirect_uri: redirectUri,
-        audience: `https://${authDomain}/api/v2/`
+        audience: `https://${AUTH_DOMAIN}/api/v2/`
       });
-      const authUrl = `https://${authDomain}/authorize?${params.toString()}`;
+      const authUrl = `https://${AUTH_DOMAIN}/authorize?${params.toString()}`;
       console.log("Web auth URL:", authUrl);
       window.location.href = authUrl;
     } else {
