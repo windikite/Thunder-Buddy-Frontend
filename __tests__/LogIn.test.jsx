@@ -36,6 +36,42 @@ jest.mock('react-native-paper', () => {
   };
 });
 
+// Mock for Shopify Restyle
+jest.mock('@shopify/restyle', () => {
+  const React = require('react');
+  const BoxComponent = React.forwardRef(({ children, ...props }, ref) => 
+    React.createElement('div', { ...props, ref }, children)
+  );
+  BoxComponent.displayName = 'Box';
+  
+  const TextComponent = React.forwardRef(({ children, ...props }, ref) => 
+    React.createElement('span', { ...props, ref }, children)
+  );
+  TextComponent.displayName = 'Text';
+  
+  return {
+    createBox: jest.fn(() => BoxComponent),
+    createText: jest.fn(() => TextComponent),
+    ThemeProvider: ({ children }) => children,
+    createTheme: jest.fn(() => ({
+      spacing: { s: 8, m: 16, l: 24, xl: 32 },
+      colors: {
+        bgPrimary: '#19191B',
+        bgSecondary: '#23232A',
+        bgTertiary: '#33334A',
+        txtPrimary: '#EEEEB1',
+        txtSecondary: '#7E849A',
+        btnPrimary: '#2B3968',
+        btnSecondary: '#FFFFFF',
+      },
+      textVariants: {
+        header: { fontSize: 24, fontWeight: 'bold' },
+        body: { fontSize: 16 },
+      }
+    }))
+  };
+});
+
 /* Polyfill for StyleSheet.flatten */
 if (typeof StyleSheet.flatten !== 'function') {
   StyleSheet.flatten = style => style;
@@ -133,6 +169,36 @@ jest.mock('../constants/COLORS', () => ({
 // Mock AppContext
 jest.mock('../app/context/AppContext', () => ({
   useAppContext: jest.fn(() => ({})),
+}));
+
+// Mock theme
+jest.mock('../app/stylesheets/theme', () => ({
+  theme: {
+    colors: {
+      bgPrimary: '#19191B',
+      bgSecondary: '#23232A',
+      bgTertiary: '#33334A',
+      txtPrimary: '#EEEEB1',
+      txtSecondary: '#7E849A',
+      btnPrimary: '#2B3968',
+      btnSecondary: '#FFFFFF',
+    },
+    spacing: {
+      s: 8,
+      m: 16,
+      l: 24,
+      xl: 32,
+    },
+    textVariants: {
+      header: {
+        fontSize: 24,
+        fontWeight: 'bold',
+      },
+      body: {
+        fontSize: 16,
+      },
+    },
+  },
 }));
 
 describe('LogIn Component', () => {
