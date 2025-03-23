@@ -9,9 +9,9 @@ import { theme } from '../stylesheets/theme';
 
 WebBrowser.maybeCompleteAuthSession();
 
-// Use environment variables with fallbacks for CI environments
-const AUTH_DOMAIN = process.env.AUTH_DOMAIN || 'dev-qzpcmpfoi3fsel2m.us.auth0.com';
-const CLIENT_ID = process.env.CLIENT_ID || 'XlAEXGKnk0B4mlVl8EPHCl16HlXhfASQ';
+// Use environment variables for auth configuration
+const AUTH_DOMAIN = process.env.AUTH_DOMAIN;
+const CLIENT_ID = process.env.CLIENT_ID;
 
 export default function LogIn() {
   const navigation = useNavigation();

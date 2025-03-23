@@ -2,8 +2,8 @@
 // This needs to be at the top to ensure it's available for any modules that use it
 process.env = {
   ...process.env,
-  AUTH_DOMAIN: 'dev-qzpcmpfoi3fsel2m.us.auth0.com',
-  CLIENT_ID: 'XlAEXGKnk0B4mlVl8EPHCl16HlXhfASQ',
+  AUTH_DOMAIN: 'test-domain.example.com',
+  CLIENT_ID: 'test-client-id',
 };
 
 import {
@@ -269,8 +269,8 @@ describe('LogIn Component', () => {
         fireEvent.press(button);
       });
 
-      const expectedUrl = new URL('https://dev-qzpcmpfoi3fsel2m.us.auth0.com/authorize');
-      expectedUrl.searchParams.append('client_id', 'XlAEXGKnk0B4mlVl8EPHCl16HlXhfASQ');
+      const expectedUrl = new URL(`https://${process.env.AUTH_DOMAIN}/authorize`);
+      expectedUrl.searchParams.append('client_id', process.env.CLIENT_ID);
       expectedUrl.searchParams.append('scope', 'openid profile email');
       expectedUrl.searchParams.append('response_type', 'code');
       expectedUrl.searchParams.append(
@@ -279,7 +279,7 @@ describe('LogIn Component', () => {
       );
       expectedUrl.searchParams.append(
         'audience',
-        'https://dev-qzpcmpfoi3fsel2m.us.auth0.com/api/v2/'
+        `https://${process.env.AUTH_DOMAIN}/api/v2/`
       );
 
       expect(window.location.href).toBe(expectedUrl.toString());
