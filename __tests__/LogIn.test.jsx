@@ -89,7 +89,7 @@ afterAll(() => {
 jest.mock('../auth0-config', () => ({
   AUTH_DOMAIN: 'dev-qzpcmpfoi3fsel2m.us.auth0.com',
   CLIENT_ID: 'XlAEXGKnk0B4mlVl8EPHCl16HlXhfASQ',
-}));
+}), { virtual: true });
 
 // Mock navigation
 const mockNavigate = jest.fn();
