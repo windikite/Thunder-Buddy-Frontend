@@ -8,6 +8,9 @@ import AuthRedirect from './app/components/AuthRedirect';
 import { AppProvider, useAppContext } from './app/context/AppContext.jsx';
 import { QueryClient, QueryClientProvider } from 'react-query';
 import MainTabs from './app/components/MainTabs';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ThemeProvider } from '@shopify/restyle';
+import { theme } from './app/stylesheets/theme';
 
 const Stack = createNativeStackNavigator();
 
@@ -58,13 +61,17 @@ const queryClient = new QueryClient();
 export default function App() {
   return (
     <PaperProvider>
-      <QueryClientProvider client={queryClient}>
-        <AppProvider>
-          <NavigationContainer linking={linking}>
-            <RootNavigator />
-          </NavigationContainer>
-        </AppProvider>
-      </QueryClientProvider>
+      <ThemeProvider theme={theme}>
+        <SafeAreaProvider>
+          <QueryClientProvider client={queryClient}>
+            <AppProvider>
+              <NavigationContainer linking={linking}>
+                <RootNavigator />
+              </NavigationContainer>
+            </AppProvider>
+          </QueryClientProvider>
+        </SafeAreaProvider>
+      </ThemeProvider>
     </PaperProvider>
   );
 }
