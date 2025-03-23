@@ -5,6 +5,13 @@ import { Platform } from 'react-native';
 import LogOut from '../app/components/LogOut';
 import { jest, describe, beforeEach } from '@jest/globals';
 
+// Mock environment variables
+process.env = {
+  ...process.env,
+  AUTH_DOMAIN: 'test-domain.example.com',
+  CLIENT_ID: 'test-client-id'
+};
+
 // Create mock functions
 const mockNavigate = jest.fn();
 const mockSetUser = jest.fn();
@@ -131,7 +138,7 @@ describe('LogOut Component', () => {
     await fireEvent.press(logoutButton);
 
     expect(mockSetUser).toHaveBeenCalledWith(null);
-    expect(mockLocation.href).toContain('https://dev-qzpcmpfoi3fsel2m.us.auth0.com/v2/logout');
+    expect(mockLocation.href).toContain(`https://${process.env.AUTH_DOMAIN}/v2/logout`);
     expect(mockLocation.href).toContain(
       'returnTo=http%3A%2F%2Flocalhost%3A3000'
     );
@@ -148,7 +155,7 @@ describe('LogOut Component', () => {
 
     expect(mockSetUser).toHaveBeenCalledWith(null);
     expect(mockOpenAuthSessionAsync).toHaveBeenCalledWith(
-      expect.stringContaining('https://dev-qzpcmpfoi3fsel2m.us.auth0.com/v2/logout?client_id='),
+      expect.stringContaining(`https://${process.env.AUTH_DOMAIN}/v2/logout?client_id=`),
       'myapp%3A%2F%2Fauth'
     );
   });
