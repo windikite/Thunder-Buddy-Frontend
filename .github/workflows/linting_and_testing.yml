@@ -14,6 +14,7 @@ jobs:
     env:
       AUTH_DOMAIN: ${{ secrets.AUTH_DOMAIN }}
       CLIENT_ID: ${{ secrets.CLIENT_ID }}
+      WEATHERBIT_API_KEY: ${{ secrets.WEATHERBIT_API_KEY }}
 
     strategy:
       matrix:

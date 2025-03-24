@@ -19,7 +19,8 @@ import {
 } from 'react-native-paper';
 import { useAppContext } from '../context/AppContext.jsx';
 
-const API_KEY = 'bc03c97ff0b740569b8d21b93f241fa6';
+// Use environment variable for API key
+const WEATHERBIT_API_KEY = process.env.WEATHERBIT_API_KEY;
 
 export default function Alerts() {
   const [visible, setVisible] = useState(false);
@@ -71,7 +72,7 @@ export default function Alerts() {
         console.log('Weather context not available or missing lat/lon');
         return;
       }
-      const url = `https://api.weatherbit.io/v2.0/alerts?lat=${weather.lat}&lon=${weather.lon}&key=${API_KEY}`;
+      const url = `https://api.weatherbit.io/v2.0/alerts?lat=${weather.lat}&lon=${weather.lon}&key=${WEATHERBIT_API_KEY}`;
       try {
         const response = await fetch(url);
         const data = await response.json();
