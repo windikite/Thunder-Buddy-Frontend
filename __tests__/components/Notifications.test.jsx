@@ -1,16 +1,13 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react-native';
+import { render, screen, fireEvent } from '@testing-library/react-native';
 import Notifications from '../../app/components/Notifications';
 import { useFriendRequests, useUpdateFriendRequest } from '../../app/queries';
 import { useAppContext } from '../../app/context/AppContext';
-import { useAcceptFriendRequest, useRejectFriendRequest } from '../../app/queries';
 
 // Mock the hooks
 jest.mock('../../app/queries', () => ({
   useFriendRequests: jest.fn(),
   useUpdateFriendRequest: jest.fn(),
-  useAcceptFriendRequest: jest.fn(),
-  useRejectFriendRequest: jest.fn(),
 }));
 
 jest.mock('../../app/context/AppContext', () => ({

@@ -1,7 +1,8 @@
 /// <reference types="jest" />
-import React from 'react';
-import { render, screen } from '@testing-library/react-native';
-import App from '../App.jsx';
+// Removing unused imports
+// import React from 'react';
+// import { render, screen } from '@testing-library/react-native';
+// import App from '../App.jsx';
 
 // Mock all of React Native to prevent issues with native modules
 jest.mock('react-native', () => {

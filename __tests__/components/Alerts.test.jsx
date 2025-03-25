@@ -1,7 +1,6 @@
 import React from 'react';
-import { View, Text } from 'react-native';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react-native';
 import { Linking } from 'react-native';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react-native';
 import Alerts from '../../app/components/Alerts';
 import { useAppContext } from '../../app/context/AppContext';
 
@@ -76,7 +75,7 @@ jest.mock('react-native-paper', () => {
   Card.Content.displayName = 'Card.Content';
 
   const Avatar = {
-    Icon: ({ icon, size, style, ...props }) => (
+    Icon: ({ icon, _size, style, ...props }) => (
       <View {...props} style={style}>
         <Text>{icon}</Text>
       </View>
@@ -87,7 +86,7 @@ jest.mock('react-native-paper', () => {
   return {
     Provider: ({ children }) => <View>{children}</View>,
     Card,
-    Button: ({ onPress, children, mode, style, ...props }) => (
+    Button: ({ onPress, children, _mode, style, ...props }) => (
       <TouchableOpacity onPress={onPress} style={style} {...props}>
         {children}
       </TouchableOpacity>
@@ -134,6 +133,33 @@ global.fetch = jest.fn(() =>
     json: () => Promise.resolve({ alerts: [] }),
   })
 );
+
+// Mock the components
+jest.mock('../../app/components/AlertCard', () => {
+  return function MockAlertCard({ 
+    _alert, 
+    _onViewDetails, 
+    _onDismiss, 
+    _size,
+    _truncated,
+  }) {
+    // ... rest of the mock function ...
+    return null;
+  };
+});
+
+// Mock Box and other UI components
+jest.mock('../../app/stylesheets/RestyleComponents', () => {
+  return {
+    Box: ({ children, testID, onPress }) => (
+      <div data-testid={testID} onClick={onPress}>
+        {children}
+      </div>
+    ),
+    Text: ({ children, _mode }) => <p>{children}</p>,  // Unused mode parameter
+    // ... other mocked components ...
+  };
+});
 
 describe('Alerts Component', () => {
   // Setup default mock values

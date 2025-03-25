@@ -1,7 +1,10 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react-native';
-import App from '../App';
+import App from '../App.jsx';
 import * as Linking from 'expo-linking';
+import { NavigationContainer } from '@react-navigation/native';
+import { AppProvider } from '../app/context/AppContext';
+import { Text, View } from 'react-native';
 
 // Mock import components with testIDs
 jest.mock('../app/components/LogIn', () => {
@@ -122,8 +125,8 @@ jest.mock('@react-navigation/native', () => ({
 
 // Mock native stack navigator
 jest.mock('@react-navigation/native-stack', () => {
-  const mockNavigator = ({ children, initialRouteName, screenOptions }) => children;
-  const mockScreen = ({ name, component: Component }) => {
+  const mockNavigator = ({ children, initialRouteName: _initialRouteName, screenOptions: _screenOptions }) => children;
+  const mockScreen = ({ name: _name, component: Component }) => {
     return Component ? <Component /> : null;
   };
   

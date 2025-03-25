@@ -1,55 +1,53 @@
-const { createHtmlReport } = require('axe-html-reporter');
-const fs = require('fs');
 const path = require('path');
+const fs = require('fs');
+const { createHtmlReport } = require('axe-html-reporter');
 
-class AxeHtmlReporter {
-  constructor(globalConfig, options) {
-    this._globalConfig = globalConfig;
-    this._options = options;
-    
-    // Create the output directory if it doesn't exist
-    const outputDir = path.resolve(process.cwd(), 'reports/accessibility');
-    if (!fs.existsSync(outputDir)) {
-      fs.mkdirSync(outputDir, { recursive: true });
-    }
+class a11yReport {
+  constructor(globalConfig) {
+    this.globalConfig = globalConfig;
   }
 
-  onRunComplete(contexts, results) {
-    try {
-      // Format results into the structure expected by axe-html-reporter
-      const accessibilityViolations = [];
-      
-      // Create a dummy axe results object if we don't have actual axe results
-      // This is a placeholder until we integrate a proper axe-core scanner
-      const dummyAxeResults = {
-        violations: accessibilityViolations,
-        passes: [],
-        incomplete: [],
-        inapplicable: [],
-        testEngine: { version: '1.0.0' },
-        testRunner: { name: 'jest' },
-        testEnvironment: { userAgent: 'react-native' },
-        timestamp: new Date().toISOString(),
-        url: 'react-native-app'
-      };
-      
-      const reportOptions = {
-        results: dummyAxeResults,
-        options: {
-          outputDir: 'reports/accessibility',
-          reportFileName: `a11y-report-${new Date().toISOString().split('T')[0]}.html`,
-          doNotCreateReportFile: false,
-        },
-      };
-      
-      // Create the report
-      createHtmlReport(reportOptions);
-      
-      console.log('Accessibility HTML report generated in reports/accessibility directory');
-    } catch (error) {
-      console.error('Error generating accessibility report:', error);
+  onTestResult(test, testResult) {
+    // Try to find axe results in test results
+    if (
+      testResult &&
+      testResult.testResults &&
+      testResult.testResults.length > 0
+    ) {
+      for (const result of testResult.testResults) {
+        if (result.title === 'accessibility audit') {
+          try {
+            const violations = result.attachments[0].body;
+            if (violations) {
+              const reportDir = path.join(process.cwd(), 'reports', 'accessibility');
+              
+              // Ensure the directory exists
+              if (!fs.existsSync(reportDir)) {
+                fs.mkdirSync(reportDir, { recursive: true });
+              }
+              
+              // Get the current date for the report name
+              const date = new Date().toISOString().split('T')[0];
+              const reportPath = path.join(reportDir, `a11y-report-${date}.html`);
+              
+              // Generate the HTML report
+              createHtmlReport({
+                results: { violations: JSON.parse(violations) },
+                options: {
+                  outputDir: reportDir,
+                  reportFileName: `a11y-report-${date}.html`,
+                },
+              });
+              
+              console.log(`Accessibility Report Generated: ${reportPath}`);
+            }
+          } catch (error) {
+            console.error('Error generating accessibility report:', error);
+          }
+        }
+      }
     }
   }
 }
 
-module.exports = AxeHtmlReporter; 
+module.exports = a11yReport; 

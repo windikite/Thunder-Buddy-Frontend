@@ -31,10 +31,25 @@ module.exports = {
     'import/order': 'off', // Disable import order checking
     'sort-imports': 'off', // Disable sorting of import statements
     'react-hooks/exhaustive-deps': 'off', // Disable exhaustive dependencies warning
+    'no-redeclare': 'off', // Disable redeclare warning for Jest globals
+    'no-prototype-builtins': 'off', // Disable no-prototype-builtins warning
+    'import/first': 'warn', // Warn on import order instead of error
   },
   settings: {
     react: {
       version: 'detect', // Automatically detect the React version
     },
+  },
+  globals: {
+    // Explicitly define Jest globals to prevent redeclare errors
+    describe: 'readonly',
+    it: 'readonly',
+    test: 'readonly',
+    expect: 'readonly',
+    jest: 'readonly',
+    beforeEach: 'readonly',
+    afterEach: 'readonly',
+    beforeAll: 'readonly',
+    afterAll: 'readonly',
   },
 };

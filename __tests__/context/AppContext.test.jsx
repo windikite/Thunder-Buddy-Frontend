@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { render, waitFor, act } from '@testing-library/react-native';
-import { Text, View } from 'react-native';
+import { Text, View, Platform, Alert } from 'react-native';
 
 // Mock react-native-dotenv using a direct approach
 jest.mock('react-native-dotenv', () => ({
@@ -95,6 +95,14 @@ describe('AppContext', () => {
     // Reset expo-notifications mocks for each test
     Notifications.getPermissionsAsync.mockResolvedValue({ status: 'granted' });
     Notifications.getExpoPushTokenAsync.mockResolvedValue({ data: 'mock-expo-token' });
+    
+    // Set up fake timers
+    jest.useFakeTimers();
+  });
+  
+  afterEach(() => {
+    // Clean up fake timers
+    jest.useRealTimers();
   });
   
   test('initializes with default values', async () => {
@@ -119,15 +127,24 @@ describe('AppContext', () => {
       </AppProvider>
     );
     
-    await waitFor(() => {
-      expect(Location.requestForegroundPermissionsAsync).toHaveBeenCalled();
-      expect(Location.getCurrentPositionAsync).toHaveBeenCalled();
-      
-      // weatherCoords should be updated with mock values
-      const weatherCoordsText = getByTestId('weatherCoords').props.children;
-      expect(weatherCoordsText).toContain('40.7128');
-      expect(weatherCoordsText).toContain('-74.006');
+    // Run initial promises 
+    await act(async () => {
+      jest.runAllTimers();
     });
+    
+    // Force a re-render and run the effect
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+    });
+    
+    // Verify the location was requested and set correctly
+    expect(Location.requestForegroundPermissionsAsync).toHaveBeenCalled();
+    expect(Location.getCurrentPositionAsync).toHaveBeenCalled();
+    
+    // weatherCoords should be updated with mock values
+    const weatherCoordsText = getByTestId('weatherCoords').props.children;
+    expect(weatherCoordsText).toContain('40.7128');
+    expect(weatherCoordsText).toContain('-74.006');
   });
   
   test('registers for push notifications', async () => {
@@ -137,13 +154,22 @@ describe('AppContext', () => {
       </AppProvider>
     );
     
-    await waitFor(() => {
-      expect(Notifications.getPermissionsAsync).toHaveBeenCalled();
-      expect(Notifications.getExpoPushTokenAsync).toHaveBeenCalled();
-      
-      // expoPushToken should be updated with mock value
-      expect(getByTestId('expoPushToken').props.children).toBe('"mock-expo-token"');
+    // Run initial promises
+    await act(async () => {
+      jest.runAllTimers();
     });
+    
+    // Force a re-render
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+    });
+    
+    // Verify push notifications were registered
+    expect(Notifications.getPermissionsAsync).toHaveBeenCalled();
+    expect(Notifications.getExpoPushTokenAsync).toHaveBeenCalled();
+    
+    // expoPushToken should be updated with mock value
+    expect(getByTestId('expoPushToken').props.children).toBe('"mock-expo-token"');
   });
   
   test('updates user state correctly', async () => {
@@ -161,14 +187,17 @@ describe('AppContext', () => {
     );
     
     // Wait for the context to initialize
-    await waitFor(() => {
-      expect(contextValue).toBeDefined();
+    await act(async () => {
+      jest.runAllTimers();
     });
+    
+    expect(contextValue).toBeDefined();
     
     // Update the user value
     const mockUser = { id: 1, name: 'Test User' };
     await act(async () => {
       contextValue.setUser(mockUser);
+      jest.runAllTimers();
     });
     
     // Verify it was updated
@@ -190,14 +219,17 @@ describe('AppContext', () => {
     );
     
     // Wait for the context to initialize
-    await waitFor(() => {
-      expect(contextValue).toBeDefined();
+    await act(async () => {
+      jest.runAllTimers();
     });
+    
+    expect(contextValue).toBeDefined();
     
     // Update the alert value
     const mockAlert = { message: 'Test Alert', type: 'warning' };
     await act(async () => {
       contextValue.setAlert(mockAlert);
+      jest.runAllTimers();
     });
     
     // Verify it was updated
@@ -214,11 +246,19 @@ describe('AppContext', () => {
       </AppProvider>
     );
     
-    await waitFor(() => {
-      expect(Location.requestForegroundPermissionsAsync).toHaveBeenCalled();
-      expect(Location.getCurrentPositionAsync).not.toHaveBeenCalled();
-      expect(getByTestId('weatherCoords').props.children).toBe('null');
+    // Run promises and update component
+    await act(async () => {
+      jest.runAllTimers();
     });
+    
+    // Force a re-render
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+    });
+    
+    expect(Location.requestForegroundPermissionsAsync).toHaveBeenCalled();
+    expect(Location.getCurrentPositionAsync).not.toHaveBeenCalled();
+    expect(getByTestId('weatherCoords').props.children).toBe('null');
   });
   
   test('handles notification permission denial', async () => {
@@ -232,10 +272,18 @@ describe('AppContext', () => {
       </AppProvider>
     );
     
-    await waitFor(() => {
-      expect(Notifications.getPermissionsAsync).toHaveBeenCalled();
-      expect(Notifications.requestPermissionsAsync).toHaveBeenCalled();
+    // Run promises and update component
+    await act(async () => {
+      jest.runAllTimers();
     });
+    
+    // Force a re-render
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+    });
+    
+    expect(Notifications.getPermissionsAsync).toHaveBeenCalled();
+    expect(Notifications.requestPermissionsAsync).toHaveBeenCalled();
   });
   
   test('handles Android platform specific code', async () => {
@@ -248,18 +296,26 @@ describe('AppContext', () => {
     // Setup the Android notification channel mock
     const notificationChannelMock = Notifications.setNotificationChannelAsync;
     
-    const { getByTestId } = render(
+    render(
       <AppProvider>
         <TestComponent />
       </AppProvider>
     );
     
-    await waitFor(() => {
-      expect(notificationChannelMock).toHaveBeenCalledWith('default', expect.objectContaining({
-        name: 'default',
-        importance: 4,
-      }));
+    // Run promises and update component
+    await act(async () => {
+      jest.runAllTimers();
     });
+    
+    // Force a re-render
+    await act(async () => {
+      jest.advanceTimersByTime(1000); 
+    });
+    
+    expect(notificationChannelMock).toHaveBeenCalledWith('default', expect.objectContaining({
+      name: 'default',
+      importance: 4,
+    }));
     
     // Reset the platform
     Platform.OS = originalOS;
@@ -279,12 +335,20 @@ describe('AppContext', () => {
       </AppProvider>
     );
     
-    await waitFor(() => {
-      expect(consoleErrorSpy).toHaveBeenCalledWith(
-        'Error while registering for push notifications:',
-        expect.any(Error)
-      );
+    // Run promises and update component
+    await act(async () => {
+      jest.runAllTimers();
     });
+    
+    // Force a re-render
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+    });
+    
+    expect(consoleErrorSpy).toHaveBeenCalledWith(
+      'Error while registering for push notifications:',
+      expect.any(Error)
+    );
     
     // Reset the mock
     Notifications.getExpoPushTokenAsync.mockResolvedValue({ data: 'mock-expo-token' });

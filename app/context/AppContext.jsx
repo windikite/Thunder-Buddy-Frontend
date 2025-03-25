@@ -88,6 +88,7 @@ export const AppProvider = ({ children }) => {
         initialLoadComplete,
         setInitialLoadComplete,
         BASE_URL,
+        loading,
       }}
     >
       {children}
