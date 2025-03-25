@@ -19,7 +19,7 @@ export const AppProvider = ({ children }) => {
   const [authToken, setAuthToken] = useState(null);
   const [expoPushToken, setExpoPushToken] = useState(null);
   const [initialLoadComplete, setInitialLoadComplete] = useState(false);
-  const [setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
 
   const getLocationAndWeather = async () => {
     const { status } = await Location.requestForegroundPermissionsAsync();
@@ -88,6 +88,7 @@ export const AppProvider = ({ children }) => {
         initialLoadComplete,
         setInitialLoadComplete,
         BASE_URL,
+        loading,
       }}
     >
       {children}

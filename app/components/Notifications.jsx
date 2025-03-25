@@ -65,12 +65,16 @@ export default function Notifications() {
         <TouchableOpacity
           style={[styles.button, styles.acceptButton]}
           onPress={() => handleAccept(item)}
+          accessibilityRole="button"
+          accessibilityLabel={`Accept friend request from ${item.senderUsername}`}
         >
           <Text style={styles.buttonText}>Accept</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.button, styles.rejectButton]}
           onPress={() => handleReject(item)}
+          accessibilityRole="button"
+          accessibilityLabel={`Reject friend request from ${item.senderUsername}`}
         >
           <Text style={styles.buttonText}>Reject</Text>
         </TouchableOpacity>

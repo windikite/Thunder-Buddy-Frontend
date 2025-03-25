@@ -101,6 +101,9 @@ describe('AuthRedirect Component', () => {
       setUser: mockSetUser,
       setAuthToken: mockSetAuthToken,
     }));
+
+    // Set up jest fake timers
+    jest.useFakeTimers();
   });
 
   afterEach(() => {
@@ -108,19 +111,21 @@ describe('AuthRedirect Component', () => {
     global.window = originalWindow;
     // Restore original console.error
     console.error = originalConsoleError;
+    // Restore real timers
+    jest.useRealTimers();
   });
 
   it('handles mobile auth code from route params', async () => {
     render(<AuthRedirect />);
 
-    // Allow all promises and effects to resolve
+    // Allow promises to resolve and run timers
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 0));
+      jest.runAllTimers();
     });
 
-    // Force a second render cycle to handle authAttempted change
+    // Force a second update
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 0));
+      jest.runAllTimers();
     });
 
     expect(mockSetUser).toHaveBeenCalledWith(mockUserData);
@@ -131,14 +136,14 @@ describe('AuthRedirect Component', () => {
   it('handles web auth code from URL', async () => {
     render(<AuthRedirect />);
 
-    // Allow all promises and effects to resolve
+    // Allow promises to resolve and run timers
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 0));
+      jest.runAllTimers();
     });
 
-    // Force a second render cycle to handle authAttempted change
+    // Force a second update
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 0));
+      jest.runAllTimers();
     });
 
     expect(mockSetUser).toHaveBeenCalledWith(mockUserData);
@@ -156,14 +161,14 @@ describe('AuthRedirect Component', () => {
 
     render(<AuthRedirect />);
 
-    // Allow all promises and effects to resolve
+    // Allow promises to resolve and run timers
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 0));
+      jest.runAllTimers();
     });
 
-    // Force a second render cycle to handle authAttempted change
+    // Force a second update
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 0));
+      jest.runAllTimers();
     });
 
     expect(console.error).toHaveBeenCalledWith(
@@ -180,14 +185,14 @@ describe('AuthRedirect Component', () => {
 
     render(<AuthRedirect />);
 
-    // Allow all promises and effects to resolve
+    // Allow promises to resolve and run timers
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 0));
+      jest.runAllTimers();
     });
 
-    // Force a second render cycle to handle authAttempted change
+    // Force a second update
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 0));
+      jest.runAllTimers();
     });
 
     expect(mockSetUser).toHaveBeenCalledWith(null);
@@ -201,14 +206,14 @@ describe('AuthRedirect Component', () => {
 
     render(<AuthRedirect />);
 
-    // Allow all promises and effects to resolve
+    // Allow promises to resolve and run timers
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 0));
+      jest.runAllTimers();
     });
 
-    // Force a second render cycle to handle authAttempted change
+    // Force a second update
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 0));
+      jest.runAllTimers();
     });
 
     expect(console.error).toHaveBeenCalledWith(
@@ -230,14 +235,14 @@ describe('AuthRedirect Component', () => {
 
     render(<AuthRedirect />);
 
-    // Allow all promises and effects to resolve
+    // Allow promises to resolve and run timers
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 0));
+      jest.runAllTimers();
     });
 
-    // Force a second render cycle to handle authAttempted change
+    // Force a second update
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 0));
+      jest.runAllTimers();
     });
 
     expect(mockNavigate).toHaveBeenCalledWith('Home');
