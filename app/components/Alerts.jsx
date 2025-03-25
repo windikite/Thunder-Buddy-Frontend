@@ -110,12 +110,21 @@ export default function Alerts() {
 
   return (
     <SafeAreaView style={styles.wrapper}>
-      <TouchableOpacity onPress={loadDummyAlert} style={styles.loadButton}>
+      <TouchableOpacity 
+        onPress={loadDummyAlert} 
+        style={styles.loadButton}
+        accessibilityRole="button"
+        accessibilityLabel="Use dummy weather alert for testing"
+      >
         <Text style={styles.loadButtonText}>Use Dummy Alert</Text>
       </TouchableOpacity>
       <View style={styles.cardWrapper}>
         {alert ? (
-          <TouchableOpacity onPress={() => setVisible(true)}>
+          <TouchableOpacity 
+            onPress={() => setVisible(true)}
+            accessibilityRole="button"
+            accessibilityLabel={`View alert details for ${alert.title}`}
+          >
             <Card style={styles.card}>
               <Card.Title
                 title={alert.title}
@@ -140,6 +149,8 @@ export default function Alerts() {
                       key={index}
                       source={{ uri: contact.picture }}
                       style={styles.affectedContactImage}
+                      accessibilityRole="image"
+                      accessibilityLabel={`Profile picture of affected contact ${contact.name}`}
                     />
                   ) : (
                     <Avatar.Icon
@@ -147,6 +158,7 @@ export default function Alerts() {
                       size={48}
                       icon="account"
                       style={styles.affectedContactIcon}
+                      accessibilityLabel={`Profile icon for affected contact ${contact.name}`}
                     />
                   )
                 )}
@@ -188,7 +200,12 @@ export default function Alerts() {
             <Text style={styles.modalDescription}>{alert?.description}</Text>
           </ScrollView>
           <View style={styles.modalButtonRow}>
-            <Button mode="contained" onPress={() => setVisible(false)}>
+            <Button 
+              mode="contained" 
+              onPress={() => setVisible(false)}
+              accessibilityRole="button"
+              accessibilityLabel="Close alert details"
+            >
               <Text>Close</Text>
             </Button>
             {alert?.uri && (
@@ -197,6 +214,8 @@ export default function Alerts() {
                 onPress={() => openLink(alert.uri)}
                 style={styles.modalLinkButton}
                 labelStyle={styles.modalLinkButtonLabel}
+                accessibilityRole="button"
+                accessibilityLabel="View official alert details on external website"
               >
                 <Text>View Official Alert</Text>
               </Button>

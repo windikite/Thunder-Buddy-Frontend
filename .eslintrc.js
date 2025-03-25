@@ -4,6 +4,7 @@ module.exports = {
     browser: true, // If your project also runs in a browser environment
     node: true, // Node environment for scripts, tooling, etc.
     es2021: true, // Enables ES2021 globals and syntax
+    jest: true, // Enables Jest globals
   },
   parserOptions: {
     ecmaFeatures: {
