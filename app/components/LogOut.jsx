@@ -4,7 +4,10 @@ import { Text, View, Platform, TouchableOpacity } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { useAppContext } from '../context/AppContext.jsx';
 import styles from '../stylesheets/styles.js';
-import { AUTH_DOMAIN, CLIENT_ID } from '../../auth0-config';
+
+// Use environment variables for auth configuration
+const AUTH_DOMAIN = process.env.AUTH_DOMAIN;
+const CLIENT_ID = process.env.CLIENT_ID;
 
 export default function LogOut() {
   const { setUser } = useAppContext();
