@@ -149,13 +149,15 @@ export const rejectFriendRequest = async ({
         'Content-Type': 'application/json',
         Authorization: `Bearer ${authToken}`,
       },
-    });
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data.message || 'Failed to reject friend request');
     }
-    return data;
-  };
+  );
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || 'Failed to reject friend request');
+  }
+  return data;
+};
   
 export const useUpdateFriendRequest = (BASE_URL, authToken) => {
   const queryClient = useQueryClient();
