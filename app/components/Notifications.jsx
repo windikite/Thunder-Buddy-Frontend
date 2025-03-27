@@ -11,7 +11,7 @@ import { useAppContext } from '../context/AppContext';
 
 export default function Notifications() {
   const { user, BASE_URL, authToken } = useAppContext();
-  const username = user?.nickname || user?.name;
+const username = user?.nickname || user?.name;
 
   const { data: friendRequests = [], isLoading: loadingFriends } =
     useFriendRequests(username, BASE_URL, authToken);

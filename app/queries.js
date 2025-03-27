@@ -249,4 +249,3 @@ export const useUserGroups = (username, BASE_URL, authToken) =>
       }).then(r => r.json().then(j => j.groups)),
     { enabled: !!username && !!authToken }
   );
-  
