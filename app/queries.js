@@ -149,12 +149,8 @@ export const rejectFriendRequest = async ({
         'Content-Type': 'application/json',
         Authorization: `Bearer ${authToken}`,
       },
-    });
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data.message || 'Failed to reject friend request');
     }
-    return data;
+return data;
   };
   
 export const useUpdateFriendRequest = (BASE_URL, authToken) => {
@@ -247,4 +243,3 @@ export const useUserGroups = (username, BASE_URL, authToken) =>
       }).then(r => r.json().then(j => j.groups)),
     { enabled: !!username && !!authToken }
   );
-  
