@@ -1,53 +1,41 @@
 import React from 'react';
 import { render } from '@testing-library/react-native';
-import {
-  describe,
-  it,
-  expect,
-  beforeEach,
-  afterEach,
-  jest,
-} from '@jest/globals';
-import Social from '../app/components/Social';
+import { QueryClient, QueryClientProvider } from 'react-query';
+import { NavigationContainer } from '@react-navigation/native';
+import { ThemeProvider } from '@shopify/restyle';
+import { theme } from '../app/stylesheets/theme';
 import { useAppContext } from '../app/context/AppContext';
+import Social from '../app/components/Social';
 
-// Mock the dependencies
 jest.mock('../app/context/AppContext', () => ({
   useAppContext: jest.fn(),
 }));
 
 jest.mock('../app/components/ContactList', () => 'MockContactList');
 jest.mock('../app/components/ContactSearch', () => 'MockContactSearch');
-jest.mock('../app/components/LogOut', () => 'MockLogOut');
+
+const renderWithProviders = (ui) =>
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <ThemeProvider theme={theme}>
+        <NavigationContainer>{ui}</NavigationContainer>
+      </ThemeProvider>
+    </QueryClientProvider>
+  );
 
 describe('Social Component', () => {
   beforeEach(() => {
     useAppContext.mockReturnValue({
-      user: {
-        id: 'test-user-id',
-        name: 'Test User',
-        email: 'test@example.com',
-        sub: 'auth0|12345',
-      },
+      user: { name: 'Test User' },
+      BASE_URL: '',
+      authToken: '',
     });
   });
 
-  afterEach(() => {
-    jest.clearAllMocks();
-  });
+  afterEach(() => jest.clearAllMocks());
 
-  it('renders user greeting when user is present', () => {
-    const { getByText } = render(<Social />);
-    expect(getByText('Welcome, Test User!')).toBeTruthy();
-  });
-
-  it('renders login message when user is not present', () => {
-    // Mock user as null
-    useAppContext.mockReturnValueOnce({
-      user: null,
-    });
-
-    const { getByText } = render(<Social />);
-    expect(getByText('Please log in!')).toBeTruthy();
+  it('renders Create Group button', () => {
+    const { getByText } = renderWithProviders(<Social />);
+    expect(getByText('Create Group')).toBeTruthy();
   });
 });

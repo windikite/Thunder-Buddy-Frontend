@@ -151,17 +151,18 @@ export const rejectFriendRequest = async ({
       },
     }
   );
+
   const data = await response.json();
   if (!response.ok) {
     throw new Error(data.message || 'Failed to reject friend request');
   }
   return data;
 };
-
+  
 export const useUpdateFriendRequest = (BASE_URL, authToken) => {
   const queryClient = useQueryClient();
   const acceptMutation = useMutation(
-    payload => acceptFriendRequest({ ...payload, BASE_URL, authToken }),
+    (payload) => acceptFriendRequest({ ...payload, BASE_URL, authToken }),
     {
       onSuccess: () => {
         queryClient.invalidateQueries('friendRequests');
@@ -170,7 +171,7 @@ export const useUpdateFriendRequest = (BASE_URL, authToken) => {
   );
 
   const rejectMutation = useMutation(
-    payload => rejectFriendRequest({ ...payload, BASE_URL, authToken }),
+    (payload) => rejectFriendRequest({ ...payload, BASE_URL, authToken }),
     {
       onSuccess: () => {
         queryClient.invalidateQueries('friendRequests');
@@ -180,3 +181,71 @@ export const useUpdateFriendRequest = (BASE_URL, authToken) => {
 
   return { acceptMutation, rejectMutation };
 };
+
+export const useCreateGroup = (BASE_URL, authToken, username) => {
+  const qc = useQueryClient();
+  return useMutation(
+    groupName =>
+      fetch(`${BASE_URL}/api/group/post`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
+        body: JSON.stringify({ group_name: groupName }),
+      }).then(r => r.json()),
+    { onSuccess: () => qc.invalidateQueries(['userGroups', username]) }
+  );
+};
+
+export const useCreateGroupInvite = (BASE_URL, authToken, username) => {
+  const qc = useQueryClient();
+  return useMutation(
+    ({ group_id, sender, invitee }) =>
+      fetch(`${BASE_URL}/api/group/invite`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
+        body: JSON.stringify({ group_id, sender, invitee }),
+      }).then(r => r.json()),
+    { onSuccess: () => qc.invalidateQueries(['groupInvites', username]) }
+  );
+};
+
+export const useGroupInvites = (username, BASE_URL, authToken) =>
+  useQuery(
+    ['groupInvites', username],
+    () =>
+      fetch(`${BASE_URL}/api/group/invites/${username}`, {
+        headers: { Authorization: `Bearer ${authToken}` },
+      }).then(r => r.json().then(j => j.invites)),
+    { enabled: !!username && !!authToken }
+  );
+
+export const useRespondGroupInvite = (BASE_URL, authToken, username) => {
+  const qc = useQueryClient();
+  return {
+    accept: useMutation(
+      id =>
+        fetch(`${BASE_URL}/api/group/invite/${id}/accept`, {
+          method: 'PUT',
+          headers: { Authorization: `Bearer ${authToken}` },
+        }),
+      { onSuccess: () => qc.invalidateQueries(['groupInvites', username]) }
+    ),
+    reject: useMutation(
+      id =>
+        fetch(`${BASE_URL}/api/group/invite/${id}/reject`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${authToken}` },
+        }),
+      { onSuccess: () => qc.invalidateQueries(['groupInvites', username]) }
+    ),
+  };
+};
+
+export const useUserGroups = (username, BASE_URL, authToken) =>
+  useQuery(
+    ['userGroups', username],
+    () =>
+      fetch(`${BASE_URL}/api/group/user/${username}`, {
+        headers: { Authorization: `Bearer ${authToken}` },
+      }).then(r => r.json().then(j => j.groups)),
+    { enabled: !!username && !!authToken }
+  );

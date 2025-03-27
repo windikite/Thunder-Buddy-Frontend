@@ -1,7 +1,7 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Home from './Home';
-import Social from './Social';
+import SocialStack from '../stacks/SocialStack';
 import Alerts from './Alerts';
 import Notifications from './Notifications';
 import { Ionicons } from '@expo/vector-icons';
@@ -44,7 +44,7 @@ export default function MainTabs() {
       />
       <Tab.Screen
         name="Social"
-        component={Social}
+        component={SocialStack}
         options={{ headerShown: false }}
       />
     </Tab.Navigator>

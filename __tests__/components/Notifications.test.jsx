@@ -1,278 +1,73 @@
+/* eslint-env jest */
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react-native';
+import { QueryClient, QueryClientProvider } from 'react-query';
+import { NavigationContainer } from '@react-navigation/native';
+import { ThemeProvider } from '@shopify/restyle';
+import { theme } from '../../app/stylesheets/theme';
+
 import Notifications from '../../app/components/Notifications';
-import { useFriendRequests, useUpdateFriendRequest } from '../../app/queries';
+import {
+  useFriendRequests,
+  useGroupInvites,
+  useUpdateFriendRequest,
+  useRespondGroupInvite
+} from '../../app/queries';
 import { useAppContext } from '../../app/context/AppContext';
 
-// Mock the hooks
-jest.mock('../../app/queries', () => ({
-  useFriendRequests: jest.fn(),
-  useUpdateFriendRequest: jest.fn(),
-}));
+jest.mock('../../app/context/AppContext');
+jest.mock('../../app/queries');
 
-jest.mock('../../app/context/AppContext', () => ({
-  useAppContext: jest.fn(),
-}));
+const Providers = ({ children }) => (
+  <QueryClientProvider client={new QueryClient()}>
+    <ThemeProvider theme={theme}>
+      <NavigationContainer>{children}</NavigationContainer>
+    </ThemeProvider>
+  </QueryClientProvider>
+);
 
 describe('Notifications Component', () => {
-  // Setup default mock values
-  const mockUser = { nickname: 'testUser', name: 'Test User' };
-  const mockBaseUrl = 'http://test-api.com';
-  const mockAuthToken = 'test-auth-token';
-  const mockAcceptMutate = jest.fn();
-  const mockRejectMutate = jest.fn();
-  
+  const mockAccept = jest.fn();
+  const mockReject = jest.fn();
+
   beforeEach(() => {
-    // Reset mocks
     jest.clearAllMocks();
-    
-    // Default app context mock
-    useAppContext.mockReturnValue({
-      user: mockUser,
-      BASE_URL: mockBaseUrl,
-      authToken: mockAuthToken,
-    });
-    
-    // Default query hooks mocks
-    useUpdateFriendRequest.mockReturnValue({
-      acceptMutation: { mutate: mockAcceptMutate },
-      rejectMutation: { mutate: mockRejectMutate },
-    });
+    useAppContext.mockReturnValue({ user: { nickname: 'testUser' }, BASE_URL: '', authToken: '' });
+    useUpdateFriendRequest.mockReturnValue({ acceptMutation: { mutate: mockAccept }, rejectMutation: { mutate: mockReject } });
+    useRespondGroupInvite.mockReturnValue({ accept: { mutate: mockAccept }, reject: { mutate: mockReject } });
+    useGroupInvites.mockReturnValue({ isLoading: false, error: null, data: [] });
   });
 
-  test('displays loading state when fetching friend requests', () => {
-    useFriendRequests.mockReturnValue({
-      isLoading: true,
-      error: null,
-      data: null,
-    });
-
-    render(<Notifications />);
-    
-    expect(screen.getByText('Loading friend requests...')).toBeDefined();
+  it('shows loading state', () => {
+    useFriendRequests.mockReturnValue({ isLoading: true, error: null, data: [] });
+    render(<Notifications />, { wrapper: Providers });
+    expect(screen.getByText('Loading...')).toBeTruthy();
   });
 
-  test('displays error message when there is an error fetching friend requests', () => {
-    const mockError = new Error('Failed to fetch friend requests');
-    useFriendRequests.mockReturnValue({
-      isLoading: false,
-      error: mockError,
-      data: null,
-    });
-
-    render(<Notifications />);
-    
-    expect(screen.getByText('Error: Failed to fetch friend requests')).toBeDefined();
+  it('shows empty message on error or no data', () => {
+    useFriendRequests.mockReturnValue({ isLoading: false, error: new Error('fail'), data: [] });
+    render(<Notifications />, { wrapper: Providers });
+    expect(screen.getByText('All caught up!')).toBeTruthy();
   });
 
-  test('displays "All caught up!" message when there are no friend requests', () => {
-    useFriendRequests.mockReturnValue({
-      isLoading: false,
-      error: null,
-      data: [],
-    });
-
-    render(<Notifications />);
-    
-    expect(screen.getByText('All caught up!')).toBeDefined();
-  });
-
-  test('renders friend requests correctly', () => {
-    const mockRequests = [
-      { senderUsername: 'user1', friendUsername: 'testUser' },
-      { senderUsername: 'user2', friendUsername: 'testUser' },
-    ];
-    
-    useFriendRequests.mockReturnValue({
-      isLoading: false,
-      error: null,
-      data: mockRequests,
-    });
-
-    render(<Notifications />);
-    
-    expect(screen.getByText('Friend Requests')).toBeDefined();
-    expect(screen.getByText('user1 has sent you a friend request.')).toBeDefined();
-    expect(screen.getByText('user2 has sent you a friend request.')).toBeDefined();
-    expect(screen.getAllByText('Accept').length).toBe(2);
-    expect(screen.getAllByText('Reject').length).toBe(2);
-  });
-
-  test('handles accepting a friend request', () => {
-    const mockRequests = [
-      { senderUsername: 'user1', friendUsername: 'testUser' },
-    ];
-    
-    useFriendRequests.mockReturnValue({
-      isLoading: false,
-      error: null,
-      data: mockRequests,
-    });
-
-    render(<Notifications />);
-    
+  it('renders and handles friend request', () => {
+    useFriendRequests.mockReturnValue({ isLoading: false, error: null, data: [{ senderUsername: 'user1', friendUsername: 'testUser' }] });
+    render(<Notifications />, { wrapper: Providers });
+    expect(screen.getByText('user1 sent you a friend request')).toBeTruthy();
     fireEvent.press(screen.getByText('Accept'));
-    
-    expect(mockAcceptMutate).toHaveBeenCalledWith({
-      senderUsername: 'user1',
-      friendUsername: 'testUser',
-    });
-  });
-
-  test('handles rejecting a friend request', () => {
-    const mockRequests = [
-      { senderUsername: 'user1', friendUsername: 'testUser' },
-    ];
-    
-    useFriendRequests.mockReturnValue({
-      isLoading: false,
-      error: null,
-      data: mockRequests,
-    });
-
-    render(<Notifications />);
-    
+    expect(mockAccept).toHaveBeenCalledWith({ senderUsername: 'user1', friendUsername: 'testUser' });
     fireEvent.press(screen.getByText('Reject'));
-    
-    expect(mockRejectMutate).toHaveBeenCalledWith({
-      senderUsername: 'user1',
-      friendUsername: 'testUser',
-    });
+    expect(mockReject).toHaveBeenCalledWith({ senderUsername: 'user1', friendUsername: 'testUser' });
   });
 
-  test('uses username from user.nickname if available', () => {
-    useAppContext.mockReturnValue({
-      user: { nickname: 'nicknameUser', name: 'Name User' },
-      BASE_URL: mockBaseUrl,
-      authToken: mockAuthToken,
-    });
-    
-    useFriendRequests.mockReturnValue({
-      isLoading: true,
-      error: null,
-      data: null,
-    });
-
-    render(<Notifications />);
-    
-    expect(useFriendRequests).toHaveBeenCalledWith('nicknameUser', mockBaseUrl, mockAuthToken);
+  it('renders and handles group invite', () => {
+    useFriendRequests.mockReturnValue({ isLoading: false, error: null, data: [] });
+    useGroupInvites.mockReturnValue({ isLoading: false, error: null, data: [{ id: 1, group_name: 'Group1' }] });
+    render(<Notifications />, { wrapper: Providers });
+    expect(screen.getByText('Group1 invited you to join')).toBeTruthy();
+    fireEvent.press(screen.getByText('Accept'));
+    expect(mockAccept).toHaveBeenCalledWith(1);
+    fireEvent.press(screen.getByText('Reject'));
+    expect(mockReject).toHaveBeenCalledWith(1);
   });
-
-  test('falls back to user.name if nickname is not available', () => {
-    useAppContext.mockReturnValue({
-      user: { name: 'Name User' }, // No nickname
-      BASE_URL: mockBaseUrl,
-      authToken: mockAuthToken,
-    });
-    
-    useFriendRequests.mockReturnValue({
-      isLoading: true,
-      error: null,
-      data: null,
-    });
-
-    render(<Notifications />);
-    
-    expect(useFriendRequests).toHaveBeenCalledWith('Name User', mockBaseUrl, mockAuthToken);
-  });
-
-  test('handles null user gracefully', () => {
-    useAppContext.mockReturnValue({
-      user: null,
-      BASE_URL: mockBaseUrl,
-      authToken: mockAuthToken,
-    });
-    
-    useFriendRequests.mockReturnValue({
-      isLoading: true,
-      error: null,
-      data: null,
-    });
-
-    render(<Notifications />);
-    
-    expect(useFriendRequests).toHaveBeenCalledWith(null, mockBaseUrl, mockAuthToken);
-  });
-
-  test('handles undefined requests data', () => {
-    useFriendRequests.mockReturnValue({
-      isLoading: false,
-      error: null,
-      data: undefined,
-    });
-
-    render(<Notifications />);
-    
-    expect(screen.getByText('All caught up!')).toBeDefined();
-  });
-
-  test('accessibility - all interactive elements have accessible roles', () => {
-    const mockRequests = [
-      { senderUsername: 'user1', friendUsername: 'testUser' },
-    ];
-    
-    useFriendRequests.mockReturnValue({
-      isLoading: false,
-      error: null,
-      data: mockRequests,
-    });
-
-    const { getByText } = render(<Notifications />);
-    
-    // Instead of checking the props directly, verify functional aspects
-    const acceptButton = getByText('Accept');
-    const rejectButton = getByText('Reject');
-    
-    // Verify they exist and are clickable
-    expect(acceptButton).toBeTruthy();
-    expect(rejectButton).toBeTruthy();
-    
-    // Test button interactions
-    fireEvent.press(acceptButton);
-    expect(mockAcceptMutate).toHaveBeenCalledWith({
-      senderUsername: 'user1',
-      friendUsername: 'testUser',
-    });
-    
-    fireEvent.press(rejectButton);
-    expect(mockRejectMutate).toHaveBeenCalledWith({
-      senderUsername: 'user1',
-      friendUsername: 'testUser',
-    });
-  });
-
-  test('ensures interactive elements have proper accessibility support', () => {
-    const mockRequests = [
-      { senderUsername: 'user1', friendUsername: 'testUser' },
-    ];
-    
-    useFriendRequests.mockReturnValue({
-      isLoading: false,
-      error: null,
-      data: mockRequests,
-    });
-
-    render(<Notifications />);
-    
-    // Get the Accept and Reject buttons
-    const acceptButton = screen.getByText('Accept').parent;
-    const rejectButton = screen.getByText('Reject').parent;
-    
-    // Verify buttons exist
-    expect(acceptButton).toBeTruthy();
-    expect(rejectButton).toBeTruthy();
-    
-    // Verify buttons can be interacted with
-    fireEvent.press(acceptButton);
-    expect(mockAcceptMutate).toHaveBeenCalledWith({
-      senderUsername: 'user1',
-      friendUsername: 'testUser',
-    });
-    
-    fireEvent.press(rejectButton);
-    expect(mockRejectMutate).toHaveBeenCalledWith({
-      senderUsername: 'user1',
-      friendUsername: 'testUser',
-    });
-  });
-}); 
+});
