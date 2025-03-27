@@ -1,95 +1,60 @@
 import React from 'react';
-import {
-  SafeAreaView,
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
-} from 'react-native';
-import { useFriendRequests, useUpdateFriendRequest } from '../queries';
+import { SafeAreaView, View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import { useFriendRequests, useUpdateFriendRequest, useGroupInvites, useUpdateGroupInvite } from '../queries';
 import { useAppContext } from '../context/AppContext';
 
 export default function Notifications() {
   const { user, BASE_URL, authToken } = useAppContext();
-  const username = user ? user.nickname || user.name : null;
-  const {
-    data: requests,
-    isLoading,
-    error,
-  } = useFriendRequests(username, BASE_URL, authToken);
-  const { acceptMutation, rejectMutation } = useUpdateFriendRequest(
-    BASE_URL,
-    authToken
-  );
+  const username = user?.nickname || user?.name;
+  
+  const { data: friendRequests = [], isLoading: loadingFriends } = useFriendRequests(username, BASE_URL, authToken);
+  const { data: groupInvites = [], isLoading: loadingGroups } = useGroupInvites(username, BASE_URL, authToken);
+  
+  const { acceptMutation, rejectMutation } = useUpdateFriendRequest(BASE_URL, authToken);
+  const { accept: acceptGroup, reject: rejectGroup } = useUpdateGroupInvite(BASE_URL, authToken);
 
-  const handleAccept = request => {
-    acceptMutation.mutate({
-      senderUsername: request.senderUsername,
-      friendUsername: request.friendUsername,
-    });
+  const allNotifications = [
+    ...friendRequests.map(req => ({ type: 'friend', ...req })),
+    ...groupInvites.map(inv => ({ type: 'group', ...inv })),
+  ];
+
+  const handleAction = (item, action) => {
+    if (item.type === 'friend') {
+      action === 'accept' &&
+        acceptMutation.mutate({ senderUsername: item.senderUsername, friendUsername: item.friendUsername });
+      action === 'reject' &&
+        rejectMutation.mutate({ senderUsername: item.senderUsername, friendUsername: item.friendUsername });
+    } else {
+      action === 'accept' && acceptGroup.mutate({ inviteId: item.group_id });
+      action === 'reject' && rejectGroup.mutate({ inviteId: item.group_id });
+    }
   };
 
-  const handleReject = request => {
-    rejectMutation.mutate({
-      senderUsername: request.senderUsername,
-      friendUsername: request.friendUsername,
-    });
-  };
-
-  if (isLoading)
-    return (
-      <SafeAreaView>
-        <Text style={styles.loading}>Loading friend requests...</Text>
-      </SafeAreaView>
-    );
-  if (error)
-    return (
-      <SafeAreaView>
-        <Text style={styles.error}>Error: {error.message}</Text>
-      </SafeAreaView>
-    );
-  if (!requests || requests.length === 0)
-    return (
-      <SafeAreaView>
-        <Text style={styles.empty}>All caught up!</Text>
-      </SafeAreaView>
-    );
-
-  const renderItem = ({ item }) => (
-    <View style={styles.card}>
-      <Text style={styles.message}>
-        {item.senderUsername} has sent you a friend request.
-      </Text>
-      <View style={styles.buttonsContainer}>
-        <TouchableOpacity
-          style={[styles.button, styles.acceptButton]}
-          onPress={() => handleAccept(item)}
-          accessibilityRole="button"
-          accessibilityLabel={`Accept friend request from ${item.senderUsername}`}
-        >
-          <Text style={styles.buttonText}>Accept</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.button, styles.rejectButton]}
-          onPress={() => handleReject(item)}
-          accessibilityRole="button"
-          accessibilityLabel={`Reject friend request from ${item.senderUsername}`}
-        >
-          <Text style={styles.buttonText}>Reject</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
+  if (loadingFriends || loadingGroups) return <Text style={styles.loading}>Loading...</Text>;
+  if (!allNotifications.length) return <Text style={styles.empty}>All caught up!</Text>;
 
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>Friend Requests</Text>
       <FlatList
-        data={requests}
-        keyExtractor={item => `${item.senderUsername}_${item.friendUsername}`}
-        renderItem={renderItem}
-        contentContainerStyle={styles.listContainer}
+        data={allNotifications}
+        keyExtractor={item => `${item.type}_${item.group_id ?? item.senderUsername}`}
+        renderItem={({ item }) => (
+          <View style={styles.card}>
+            <Text style={styles.message}>
+              {item.type === 'friend'
+                ? `${item.senderUsername} sent you a friend request`
+                : `${item.group_name} invited you to join`}
+            </Text>
+            <View style={styles.buttonsContainer}>
+              <TouchableOpacity onPress={() => handleAction(item, 'accept')} style={[styles.button, styles.acceptButton]}>
+                <Text style={styles.buttonText}>Accept</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => handleAction(item, 'reject')} style={[styles.button, styles.rejectButton]}>
+                <Text style={styles.buttonText}>Reject</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
       />
     </SafeAreaView>
   );
