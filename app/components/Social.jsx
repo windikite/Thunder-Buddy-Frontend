@@ -1,44 +1,31 @@
-import React, { useEffect } from 'react';
-import { StyleSheet, Text, SafeAreaView, ScrollView } from 'react-native';
-import ContactList from './ContactList';
+import React from 'react';
+import { SafeAreaView, ScrollView } from 'react-native';
+import { Button } from 'react-native-paper';
 import ContactSearch from './ContactSearch';
-import { useAppContext } from '../context/AppContext';
-import LogOut from './LogOut';
+import ContactList from './ContactList';
+import GroupList from './GroupList';
+import { useNavigation } from '@react-navigation/native';
+import { theme } from '../stylesheets/theme';
 
 export default function Social() {
-  const { user } = useAppContext();
-
-  useEffect(() => {
-    if (!user) {
-      console.log('User not logged in.');
-      // Navigation to LogIn would be handled via your navigation solution.
-    }
-  }, [user]);
+  const navigation = useNavigation();
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={socialStyles.container}>
-        <Text style={socialStyles.title}>
-          {user ? `Welcome, ${user.name}!` : 'Please log in!'}
-        </Text>
-        {user && <ContactSearch />}
-        {user && <ContactList />}
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bgPrimary }}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, alignItems: 'center', padding: theme.spacing.m }}>
+        <ContactSearch />
+        <ContactList />
+        <Button
+          mode="contained"
+          onPress={() => navigation.navigate('GroupManager')}
+          style={{ marginTop: theme.spacing.m, backgroundColor: theme.colors.btnPrimary }}
+          labelStyle={{ color: theme.colors.btnSecondary }}
+        // eslint-disable-next-line react-native/no-raw-text
+        >
+          Create Group
+        </Button>
+        <GroupList />
       </ScrollView>
-      {user ? <LogOut /> : null}
     </SafeAreaView>
   );
 }
-
-const socialStyles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
-    alignItems: 'center',
-    padding: 20,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 16,
-    textAlign: 'center',
-  },
-});
