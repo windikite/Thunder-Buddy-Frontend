@@ -6,7 +6,7 @@ import config from '../config';
 export const fetchWeather = async ({ queryKey }) => {
   const [, { latitude, longitude }] = queryKey;
   // Ensure we have a valid API key - use config or fallback to a hardcoded value
-  const apiKey = config.WEATHERBIT_API_KEY || '83352ac66ce940acb72782cbe941797c';
+  const apiKey = config.WEATHERBIT_API_KEY;
   
   console.log('Using API key:', apiKey);
   
