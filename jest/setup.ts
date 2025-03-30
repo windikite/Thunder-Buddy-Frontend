@@ -1,12 +1,10 @@
 import '@testing-library/jest-native/extend-expect';
-
-// Add global Jest types
 declare global {
   namespace jest {
     interface Matchers<R> {
       toBeAccessible(): R;
-      toHaveAccessibleName(name: string): R;
-      toHaveAccessibleRole(role: string): R;
+      toHaveAccessibleName(_name: string): R;
+      toHaveAccessibleRole(_role: string): R;
     }
   }
 }
@@ -78,6 +76,7 @@ expect.extend({
 });
 
 // Utility function to safely get props from an object
+// eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
 function safelyCheckProp(obj: any, key: string): boolean {
   return obj && typeof obj === 'object' && Object.prototype.hasOwnProperty.call(obj, key);
 }

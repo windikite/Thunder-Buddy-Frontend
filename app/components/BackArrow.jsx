@@ -9,6 +9,7 @@ export default function BackArrow({ style, size = 32, color = theme.colors.txtSe
 
   return (
     <TouchableOpacity
+      testID="back-arrow-touchable"
       onPress={() => navigation.goBack()}
       style={[
         {

@@ -3,7 +3,6 @@ import { render, screen, fireEvent, act } from '@testing-library/react-native';
 import WeatherCard from '../../app/components/WeatherCard';
 import { useAppContext } from '../../app/context/AppContext';
 import { pushUser } from '../../app/queries';
-
 // Mock the API_KEY
 const mockApiKey = 'test-api-key';
 

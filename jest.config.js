@@ -7,7 +7,8 @@ module.exports = {
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
   testEnvironment: 'node',
   moduleNameMapper: {
-    '^@/(.*)$': '<rootDir>/$1'
+    '^@/(.*)$': '<rootDir>/$1',
+    '^@env$': '<rootDir>/__mocks__/@env.js'
   },
   reporters: [
     'default',
@@ -46,7 +47,8 @@ module.exports = {
     '!**/.husky/**',
     '!**/.vscode/**',
     '!**/Exponent-2.32.17.app/**',
-    '!**/*.d.ts'
+    '!**/*.d.ts',
+    '!**/config/**'
   ],
   coverageReporters: ['json', 'lcov', 'text', 'clover', 'html'],
   coverageDirectory: '<rootDir>/coverage'

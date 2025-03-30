@@ -16,6 +16,7 @@ import {
 } from 'react-native-paper';
 import { useAppContext } from '../context/AppContext.jsx';
 import { pushUser } from '../queries.js';
+import config from '../../config';
 
 export default function AlertCard() {
   const [visible, setVisible] = useState(false);
@@ -54,7 +55,7 @@ export default function AlertCard() {
   useEffect(() => {
     if (weatherCoords && weatherCoords.latitude && weatherCoords.longitude) {
       fetch(
-        `${BASE_URL}/api/weather-alerts?lat=${weatherCoords.latitude}&lon=${weatherCoords.longitude}`
+        `https://api.weatherbit.io/v2.0/current?lat=${weatherCoords.latitude}&lon=${weatherCoords.longitude}&key=${config.WEATHERBIT_API_KEY}`
       )
         .then(response => {
           if (!response.ok) {
