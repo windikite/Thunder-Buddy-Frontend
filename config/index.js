@@ -1,12 +1,12 @@
 // Simple, direct config without dynamic imports
 const config = {
   // Set values from environment variables with fallbacks to direct values
-  WEATHERBIT_API_KEY: process.env.WEATHERBIT_API_KEY || '83352ac66ce940acb72782cbe941797c',
-  API_URL: process.env.API_URL || 'thunderbuddy.ddns.net',
-  API_PORT: process.env.API_PORT || '5000',
-  AUTH_DOMAIN: process.env.AUTH_DOMAIN || 'dev-qzpcmpfoi3fsel2m.us.auth0.com',
-  CLIENT_ID: process.env.CLIENT_ID || 'XlAEXGKnk0B4mlVl8EPHCl16HlXhfASQ',
-  ENV: process.env.ENV || 'prod',
+  WEATHERBIT_API_KEY: process.env.WEATHERBIT_API_KEY,
+  API_URL: process.env.API_URL,
+  API_PORT: process.env.API_PORT,
+  AUTH_DOMAIN: process.env.AUTH_DOMAIN,
+  CLIENT_ID: process.env.CLIENT_ID,
+  ENV: process.env.ENV,
   
   // Debug info to display current endpoint status
   debug: {
