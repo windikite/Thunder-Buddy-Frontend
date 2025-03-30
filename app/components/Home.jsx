@@ -50,6 +50,7 @@ export default function Home() {
         <Text style={styles.title}>
           {user ? `Welcome, ${user.name}!` : 'Please log in!'}
         </Text>
+        
         {user && <AlertCard />}
         {user && <WeatherCard />}
       </ScrollView>

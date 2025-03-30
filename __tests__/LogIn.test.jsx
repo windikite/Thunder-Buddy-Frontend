@@ -1,11 +1,3 @@
-// Mock process.env variables before other imports
-// This needs to be at the top to ensure it's available for any modules that use it
-process.env = {
-  ...process.env,
-  AUTH_DOMAIN: 'test-domain.example.com',
-  CLIENT_ID: 'test-client-id',
-};
-
 import {
   jest,
   describe,
@@ -20,6 +12,23 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import { render, fireEvent, act } from '@testing-library/react-native';
 import LogIn from '../app/components/LogIn';
+
+// Mock process.env variables before other imports
+// This is set before component renders, not at import time
+beforeAll(() => {
+  process.env = {
+    ...process.env,
+    AUTH_DOMAIN: 'test-domain.example.com',
+    CLIENT_ID: 'test-client-id',
+  };
+  
+  // Spy on console.log
+  jest.spyOn(console, 'log').mockImplementation(() => {});
+});
+
+afterAll(() => {
+  console.log.mockRestore();
+});
 
 // Update mock for react-native-paper to force Button to always have testID and data-testid as 'login-button'
 jest.mock('react-native-paper', () => {
@@ -84,14 +93,6 @@ jest.mock('@shopify/restyle', () => {
 if (typeof StyleSheet.flatten !== 'function') {
   StyleSheet.flatten = style => style;
 }
-
-beforeAll(() => {
-  jest.spyOn(console, 'log').mockImplementation(() => {});
-});
-
-afterAll(() => {
-  console.log.mockRestore();
-});
 
 // Mock navigation
 const mockNavigate = jest.fn();

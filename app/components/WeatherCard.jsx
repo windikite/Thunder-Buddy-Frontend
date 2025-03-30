@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, Image, StyleSheet, Button } from 'react-native';
 import { useAppContext } from '../context/AppContext';
 import { pushUser } from '../queries';
+import config from '../../config';
 
 const dummyWeather = {
   weather: { description: 'Sunny', icon: 'c01d' },
@@ -14,6 +15,10 @@ const dummyWeather = {
 export default function WeatherCard() {
   const { weatherCoords, API_KEY, authToken, user, BASE_URL, expoPushToken } =
     useAppContext();
+    
+  // Use config as fallback if context value is undefined
+  const weatherbitApiKey = API_KEY || config.WEATHERBIT_API_KEY;
+  
   const [weatherData, setWeatherData] = useState(dummyWeather);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -22,9 +27,13 @@ export default function WeatherCard() {
     if (!weatherCoords) return;
     setLoading(true);
     setError(null);
+    
+    // Log the API key being used for debugging
+    console.log('WeatherCard - Using API key for fetch:', weatherbitApiKey);
+    
     try {
       const response = await fetch(
-        `https://api.weatherbit.io/v2.0/current?lat=${weatherCoords.latitude}&lon=${weatherCoords.longitude}&key=${API_KEY}&include=minutely`
+        `https://api.weatherbit.io/v2.0/current?lat=${weatherCoords.latitude}&lon=${weatherCoords.longitude}&key=${weatherbitApiKey}&include=minutely`
       );
       const data = await response.json();
       if (response.ok && data.data && data.data.length > 0) {

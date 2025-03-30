@@ -62,6 +62,15 @@
         "projectId": "2a14a4e3-959d-419a-82fc-e198f30ed06e"
       }
     },
-    "owner": "aasimsyed"
+    "owner": "aasimsyed",
+    "updates": {
+      "fallbackToCacheTimeout": 0
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "runtimeVersion": {
+      "policy": "sdkVersion"
+    }
   }
 }

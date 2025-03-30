@@ -15,6 +15,16 @@ import {
 } from '../../app/queries';
 import { useAppContext } from '../../app/context/AppContext';
 
+// Mock the config module instead of environment variables
+jest.mock('../../config', () => ({
+  WEATHERBIT_API_KEY: 'test_api_key',
+  API_URL: 'localhost',
+  API_PORT: '5000',
+  AUTH_DOMAIN: 'dev-test.us.auth0.com',
+  CLIENT_ID: 'test_client_id',
+  getBaseUrl: () => 'http://localhost:5000'
+}));
+
 jest.mock('../../app/context/AppContext');
 jest.mock('../../app/queries');
 

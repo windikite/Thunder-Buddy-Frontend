@@ -18,9 +18,7 @@ import {
   Divider,
 } from 'react-native-paper';
 import { useAppContext } from '../context/AppContext.jsx';
-
-// Use environment variable for API key
-const WEATHERBIT_API_KEY = process.env.WEATHERBIT_API_KEY;
+import config from '../../config';
 
 export default function Alerts() {
   const [visible, setVisible] = useState(false);
@@ -72,7 +70,7 @@ export default function Alerts() {
         console.log('Weather context not available or missing lat/lon');
         return;
       }
-      const url = `https://api.weatherbit.io/v2.0/alerts?lat=${weather.lat}&lon=${weather.lon}&key=${WEATHERBIT_API_KEY}`;
+      const url = `https://api.weatherbit.io/v2.0/alerts?lat=${weather.lat}&lon=${weather.lon}&key=${config.WEATHERBIT_API_KEY}`;
       try {
         const response = await fetch(url);
         const data = await response.json();
@@ -109,23 +107,25 @@ export default function Alerts() {
   };
 
   return (
-    <SafeAreaView style={styles.wrapper}>
+    <SafeAreaView style={styles.wrapper} testID="alerts-container">
       <TouchableOpacity 
         onPress={loadDummyAlert} 
         style={styles.loadButton}
         accessibilityRole="button"
         accessibilityLabel="Use dummy weather alert for testing"
+        testID="use-dummy-alert-button"
       >
         <Text style={styles.loadButtonText}>Use Dummy Alert</Text>
       </TouchableOpacity>
-      <View style={styles.cardWrapper}>
+      <View style={styles.cardWrapper} testID="card-wrapper">
         {alert ? (
           <TouchableOpacity 
             onPress={() => setVisible(true)}
             accessibilityRole="button"
             accessibilityLabel={`View alert details for ${alert.title}`}
+            testID="alert-card-touchable"
           >
-            <Card style={styles.card}>
+            <Card style={styles.card} testID="alert-card">
               <Card.Title
                 title={alert.title}
                 subtitle={`Severity: ${alert.severity}`}
@@ -135,14 +135,16 @@ export default function Alerts() {
                     icon="alert-circle"
                     color="white"
                     style={styles.cardIcon}
+                    testID="alert-icon"
                   />
                 )}
                 titleStyle={styles.cardTitle}
                 subtitleStyle={styles.cardSubtitle}
+                testID="alert-card-title"
               />
             </Card>
             {alert.affectedContacts && (
-              <View style={styles.affectedContactsContainer}>
+              <View style={styles.affectedContactsContainer} testID="affected-contacts-container">
                 {alert.affectedContacts.map((contact, index) =>
                   contact.picture ? (
                     <Image
@@ -151,6 +153,7 @@ export default function Alerts() {
                       style={styles.affectedContactImage}
                       accessibilityRole="image"
                       accessibilityLabel={`Profile picture of affected contact ${contact.name}`}
+                      testID={`contact-image-${index}`}
                     />
                   ) : (
                     <Avatar.Icon
@@ -159,6 +162,7 @@ export default function Alerts() {
                       icon="account"
                       style={styles.affectedContactIcon}
                       accessibilityLabel={`Profile icon for affected contact ${contact.name}`}
+                      testID={`contact-icon-${index}`}
                     />
                   )
                 )}
@@ -166,9 +170,9 @@ export default function Alerts() {
             )}
           </TouchableOpacity>
         ) : (
-          <Card style={styles.card}>
+          <Card style={styles.card} testID="no-alerts-card">
             <Card.Content>
-              <Text style={styles.noAlertText}>No active alerts.</Text>
+              <Text style={styles.noAlertText} testID="no-alerts-text">No active alerts.</Text>
             </Card.Content>
           </Card>
         )}
@@ -178,33 +182,35 @@ export default function Alerts() {
           visible={visible}
           onDismiss={() => setVisible(false)}
           contentContainerStyle={styles.modalContainer}
+          testID="alert-modal"
         >
-          <Text style={styles.modalTitle}>{alert?.title}</Text>
+          <Text style={styles.modalTitle} testID="modal-title">{alert?.title}</Text>
           <Divider style={styles.modalDivider} />
-          <Text style={styles.modalText}>
+          <Text style={styles.modalText} testID="modal-severity">
             <Text style={styles.modalLabel}>Severity:</Text> {alert?.severity}
           </Text>
-          <Text style={styles.modalText}>
+          <Text style={styles.modalText} testID="modal-effective">
             <Text style={styles.modalLabel}>Effective:</Text>{' '}
             {alert ? new Date(alert.effective_local).toLocaleString() : ''}
           </Text>
-          <Text style={styles.modalText}>
+          <Text style={styles.modalText} testID="modal-expires">
             <Text style={styles.modalLabel}>Expires:</Text>{' '}
             {alert ? new Date(alert.expires_local).toLocaleString() : ''}
           </Text>
-          <Text style={styles.modalText}>
+          <Text style={styles.modalText} testID="modal-regions">
             <Text style={styles.modalLabel}>Affected Regions:</Text>{' '}
             {alert ? alert.regions.join(', ') : ''}
           </Text>
-          <ScrollView style={styles.modalScroll}>
-            <Text style={styles.modalDescription}>{alert?.description}</Text>
+          <ScrollView style={styles.modalScroll} testID="modal-description-scroll">
+            <Text style={styles.modalDescription} testID="modal-description">{alert?.description}</Text>
           </ScrollView>
-          <View style={styles.modalButtonRow}>
+          <View style={styles.modalButtonRow} testID="modal-buttons">
             <Button 
               mode="contained" 
               onPress={() => setVisible(false)}
               accessibilityRole="button"
               accessibilityLabel="Close alert details"
+              testID="close-modal-button"
             >
               <Text>Close</Text>
             </Button>
@@ -216,6 +222,7 @@ export default function Alerts() {
                 labelStyle={styles.modalLinkButtonLabel}
                 accessibilityRole="button"
                 accessibilityLabel="View official alert details on external website"
+                testID="open-url-button"
               >
                 <Text>View Official Alert</Text>
               </Button>
