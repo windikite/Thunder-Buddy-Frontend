@@ -16,7 +16,7 @@ import {
 } from 'react-native-paper';
 import { useAppContext } from '../context/AppContext.jsx';
 import { pushUser } from '../queries.js';
-import config from '../../config';
+import config from '../config';
 
 export default function AlertCard() {
   const [visible, setVisible] = useState(false);

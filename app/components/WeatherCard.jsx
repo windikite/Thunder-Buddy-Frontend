@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, Image, StyleSheet, Button } from 'react-native';
-import { useAppContext } from '../context/AppContext';
+import { useAppContext } from '../context/AppContext.jsx';
 import { pushUser } from '../queries';
-import config from '../../config';
+import config from '../config';
 
 const dummyWeather = {
   weather: { description: 'Sunny', icon: 'c01d' },

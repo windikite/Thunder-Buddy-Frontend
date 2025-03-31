@@ -14,8 +14,25 @@ import { theme } from './app/stylesheets/theme';
 import * as Font from 'expo-font';
 import { Text, View, ActivityIndicator } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import config from './app/config';
 
 const Stack = createNativeStackNavigator();
+
+// Log the environment we're running in
+console.log('🚨🚨🚨 APP ENVIRONMENT CONFIGURATION 🚨🚨🚨');
+console.log('ENV:', config.ENV);
+console.log('API_URL:', config.API_URL);
+console.log('API_PORT:', config.API_PORT);
+console.log('BASE_URL:', config.getBaseUrl());
+
+// Special alerts for specific environments
+if (config.ENV === 'production') {
+  console.log('✅✅✅ RUNNING IN PRODUCTION MODE ✅✅✅');
+} else if (config.ENV === 'local') {
+  console.log('⚠️⚠️⚠️ RUNNING IN LOCAL MODE ⚠️⚠️⚠️');
+} else {
+  console.log('❓❓❓ UNKNOWN ENVIRONMENT:', config.ENV, '❓❓❓');
+}
 
 // Preload the font to avoid the connection refused error
 const loadFonts = async () => {

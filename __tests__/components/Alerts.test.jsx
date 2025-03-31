@@ -51,7 +51,7 @@ jest.mock('react-native', () => ({
   Linking: { openURL: jest.fn(() => Promise.resolve()) }
 }));
 jest.mock('react-native-safe-area-context', () => ({}));
-jest.mock('../../config', () => ({
+jest.mock('../../app/config', () => ({
   WEATHERBIT_API_KEY: 'test-api-key'
 }));
 

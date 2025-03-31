@@ -193,4 +193,40 @@ jest.mock('react-native/Libraries/Utilities/Platform', () => {
       return obj.ios || obj.default;
     }
   };
+});
+
+// Mock app/config.js for tests that import from there directly
+jest.mock('../app/config', () => ({
+  default: {
+    ENV: "test",
+    API_URL: "localhost",
+    API_PORT: "3000",
+    AUTH_DOMAIN: "auth.example.com",
+    CLIENT_ID: "test-client-id-12345",
+    WEATHERBIT_API_KEY: "test-weather-api-key",
+    getBaseUrl: () => "http://localhost:3000",
+    getFetchOptions: (method = "GET", body = null, token = null) => {
+      const options: any = {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          Origin: "http://localhost:8081",
+        },
+      };
+      if (body) options.body = JSON.stringify(body);
+      if (token) options.headers["Authorization"] = `Bearer ${token}`;
+      return options;
+    },
+  }
+}));
+
+// Mock Platform to avoid platform-specific code issues
+jest.mock('react-native/Libraries/Utilities/Platform', () => {
+  return {
+    OS: 'ios',
+    // @ts-ignore: This is a mock function so we're ignoring the type check
+    select: function(obj) {
+      return obj.ios || obj.default;
+    }
+  };
 }); 
