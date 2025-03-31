@@ -20,7 +20,7 @@ import { pushUser } from '../queries.js';
 export default function AlertCard() {
   const [visible, setVisible] = useState(false);
   const { alert, setAlert } = useAppContext();
-  const { weatherCoords, authToken, user, BASE_URL, expoPushToken } =
+  const { weatherCoords, authToken, user, BASE_URL, expoPushToken, API_KEY } =
     useAppContext();
 
   const dummyAlert = {
@@ -54,7 +54,7 @@ export default function AlertCard() {
   useEffect(() => {
     if (weatherCoords && weatherCoords.latitude && weatherCoords.longitude) {
       fetch(
-        `${BASE_URL}/api/weather-alerts?lat=${weatherCoords.latitude}&lon=${weatherCoords.longitude}`
+        `https://api.weatherbit.io/v2.0/alerts?lat=${weatherCoords.latitude}&lon=${weatherCoords.longitude}&key=${API_KEY}`
       )
         .then(response => {
           if (!response.ok) {

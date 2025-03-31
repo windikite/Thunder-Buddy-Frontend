@@ -1,20 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, Image, StyleSheet, Button } from 'react-native';
+import { Image, Button } from 'react-native';
+import { Box, Text } from '../stylesheets/RestyleComponents';
 import { useAppContext } from '../context/AppContext';
 import { pushUser } from '../queries';
-
-const dummyWeather = {
-  weather: { description: 'Sunny', icon: 'c01d' },
-  temp: 30,
-  wind_spd: 3,
-  rh: 60,
-  city_name: 'Dummy City',
-};
+import { theme } from '../stylesheets/theme';
 
 export default function WeatherCard() {
-  const { weatherCoords, API_KEY, authToken, user, BASE_URL, expoPushToken } =
-    useAppContext();
-  const [weatherData, setWeatherData] = useState(dummyWeather);
+  const {
+    weatherCoords,
+    API_KEY,
+    authToken,
+    user,
+    BASE_URL,
+    expoPushToken,
+  } = useAppContext();
+  const [weatherData, setWeatherData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -40,7 +40,8 @@ export default function WeatherCard() {
   };
 
   useEffect(() => {
-    if (user && authToken) {
+    console.log('useeffect');
+    if (user && authToken && weatherData) {
       const payload = {
         user_id: user.sub,
         user_username: user.nickname || user.name,
@@ -54,14 +55,17 @@ export default function WeatherCard() {
         expo_push_token: expoPushToken,
       };
       pushUser({ payload, BASE_URL, authToken })
-        .then(data => {
+        .then((data) => {
           console.log('User pushed successfully:', data);
         })
-        .catch(err => {
+        .catch((err) => {
           console.error('Error pushing user:', err);
         });
+    } else {
+      console.log('fetching live weather');
+      fetchLiveWeather();
     }
-  }, [weatherData]);
+  }, [weatherData, weatherCoords]);
 
   const condition = weatherData?.weather?.description || 'No Data';
   const iconCode = weatherData?.weather?.icon || 'c02d';
@@ -73,73 +77,72 @@ export default function WeatherCard() {
   const weatherbitIconUrl = `https://www.weatherbit.io/static/img/icons/${iconCode}.png`;
 
   return (
-    <View style={styles.card}>
-      <View style={styles.iconContainer}>
+    <Box
+      padding="m"
+      margin="m"
+      backgroundColor="bgSecondary"
+      borderRadius="s"
+      borderWidth={1}
+      borderColor="btnPrimary"
+      alignItems="center"
+      justifyContent="center"
+      style={{
+        shadowColor: '#000',
+        shadowOpacity: 0.2,
+        shadowRadius: 4,
+        elevation: 2,
+        maxWidth: '90%',
+        minWidth: '90%',
+      }}
+    >
+      <Box position="relative" style={{ height: 100, width: 100 }}>
         <Image
           source={{ uri: weatherbitIconUrl }}
-          style={styles.icon}
+          style={{ height: '100%', width: '100%' }}
           resizeMode="contain"
           accessibilityLabel={condition}
         />
-        <Text style={styles.tempOverlay}>{temp}°C</Text>
-      </View>
-      <Text style={styles.condition}>{condition}</Text>
-      <Text style={styles.info}>City: {city}</Text>
-      <Text style={styles.info}>Wind: {windSpeed} m/s</Text>
-      <Text style={styles.info}>Humidity: {humidity}%</Text>
-      {error && <Text style={{ color: 'red' }}>{error}</Text>}
-      <Button
-        title={loading ? 'Fetching...' : 'Get Live Weather'}
-        onPress={fetchLiveWeather}
-        disabled={loading}
-      />
-    </View>
+        <Box
+          style={{
+            position: 'absolute',
+            bottom: -5,
+            right: -5,
+            borderRadius: theme.spacing.s,
+            paddingHorizontal: theme.spacing.s,
+            paddingVertical: theme.spacing.s,
+          }}
+          backgroundColor="bgPrimary"
+        >
+          <Text variant="body" color="txtPrimary" fontSize={12}>
+            {temp}°C
+          </Text>
+        </Box>
+      </Box>
+      <Text variant="header" marginTop="s">
+        {condition}
+      </Text>
+      <Text variant="body" marginTop="s">
+        City: {city}
+      </Text>
+      <Text variant="body" marginTop="s">
+        Wind: {windSpeed} m/s
+      </Text>
+      <Text variant="body" marginTop="s">
+        Humidity: {humidity}%
+      </Text>
+      {error && (
+        <Text variant="body" color="red" marginTop="s">
+          {error}
+        </Text>
+      )}
+      <Box marginTop="m">
+        <Button
+          title={loading ? 'Fetching...' : 'Get Live Weather'}
+          onPress={fetchLiveWeather}
+          disabled={loading}
+          color={theme.colors.btnPrimary}
+        />
+      </Box>
+    </Box>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    alignItems: 'center',
-    backgroundColor: 'white',
-    borderColor: 'blue',
-    borderRadius: 8,
-    borderWidth: 1,
-    elevation: 2,
-    justifyContent: 'center',
-    maxWidth: '90%',
-    minWidth: '90%',
-    padding: 16,
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-  },
-  condition: {
-    fontSize: 20,
-    fontWeight: '600',
-    marginTop: 8,
-  },
-  icon: {
-    height: '100%',
-    width: '100%',
-  },
-  iconContainer: {
-    height: 100,
-    position: 'relative',
-    width: 100,
-  },
-  info: {
-    fontSize: 16,
-    marginTop: 4,
-  },
-  tempOverlay: {
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
-    borderRadius: 4,
-    bottom: -5,
-    color: 'white',
-    fontSize: 12,
-    paddingHorizontal: 5,
-    paddingVertical: 2,
-    position: 'absolute',
-    right: -5,
-  },
-});

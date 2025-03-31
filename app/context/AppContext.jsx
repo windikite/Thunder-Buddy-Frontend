@@ -10,6 +10,10 @@ const BASE_URL =
     ? 'http://localhost:5000'
     : `http://${process.env.DEV_IP}:5000`;
 
+// const BASE_URL = 'http://thunderbuddy.ddns.net:5000';
+
+const API_KEY = process.env.API_KEY;
+
 console.log('BASE_URL:', BASE_URL);
 
 export const AppProvider = ({ children }) => {
@@ -89,6 +93,7 @@ export const AppProvider = ({ children }) => {
         setInitialLoadComplete,
         BASE_URL,
         loading,
+        API_KEY
       }}
     >
       {children}

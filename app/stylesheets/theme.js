@@ -25,14 +25,18 @@ export const theme = createTheme({
     xl: 32,
   },
   textVariants: {
+    defaults: {
+      fontSize: 16,
+      color: 'txtPrimary', // Use key reference
+    },
     header: {
       fontSize: 24,
       fontWeight: 'bold',
-      color: palette.text,
+      color: 'txtPrimary', // Corrected key usage
     },
     body: {
       fontSize: 16,
-      color: palette.text,
+      color: 'txtPrimary', // Corrected key usage; adjust if needed
     },
   },
 });
