@@ -1,6 +1,6 @@
 // queries.js
 import { useQuery, useMutation, useQueryClient } from 'react-query';
-import config from '../config';
+import config from './config';
 
 // Helper: BASE_URL is passed as an argument to each function.
 export const fetchWeather = async ({ queryKey }) => {

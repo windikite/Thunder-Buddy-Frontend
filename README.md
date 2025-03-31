@@ -11,6 +11,23 @@ ThunderBuddyFrontend is an Expo-based React Native application that provides a s
 - **Context API for State Management**: Manages user state (username) with React's Context API.
 - **Tailwind Styling via NativeWind**: Applies utility-first styling using NativeWind, which integrates Tailwind CSS classes into React Native.
 
+## Environment Configuration
+
+Thunder Buddy supports two environments:
+- Local (development)
+- Production
+
+To switch between environments, edit the LOCAL_ENV variable in the `.env` file:
+```
+# For local development:
+LOCAL_ENV=true
+
+# For production:
+LOCAL_ENV=false
+```
+
+For detailed instructions, see [ENVIRONMENT.md](./ENVIRONMENT.md).
+
 ## Getting Started
 
 Follow these instructions to clone the repository and set up the project for local development.

@@ -5,7 +5,7 @@ import MainTabs from '../app/components/MainTabs';
 import { jest, describe, test, expect } from '@jest/globals';
 
 // Mock the config module instead of environment variables
-jest.mock('../config', () => ({
+jest.mock('../app/config', () => ({
   WEATHERBIT_API_KEY: 'test_api_key',
   API_URL: 'localhost',
   API_PORT: '5000',

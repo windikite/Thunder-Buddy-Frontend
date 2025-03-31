@@ -2,29 +2,16 @@ import React, { createContext, useState, useContext, useEffect } from 'react';
 import * as Location from 'expo-location';
 import * as Notifications from 'expo-notifications';
 import { Platform, Alert } from 'react-native';
-import config from '../../config';
+import config from '../config';
 
 const AppContext = createContext();
-
-// Remove environment variable loading as it's now handled by the config module
-// let API_URL = 'localhost';
-// let API_PORT = '5000';
-// try {
-//   // If @env exists, use its variables, otherwise use the fallbacks
-//   const envVariables = require('@env');
-//   if (envVariables) {
-//     API_URL = envVariables.API_URL || API_URL;
-//     API_PORT = envVariables.API_PORT || API_PORT;
-//   }
-// } catch (error) {
-//   console.log('Error loading environment variables, using fallback values for tests');
-// }
 
 // Log current config values
 console.log('AppContext.jsx - Current config:', {
   ENV: config.ENV,
   API_URL: config.API_URL,
-  getBaseUrl: config.getBaseUrl()
+  API_PORT: config.API_PORT, 
+  baseUrl: config.getBaseUrl()
 });
 
 export const AppProvider = ({ children }) => {
@@ -39,12 +26,12 @@ export const AppProvider = ({ children }) => {
   // Get the BASE_URL fresh from config
   const BASE_URL = config.getBaseUrl();
   
-  // Get the API_KEY from config - no hardcoded fallback needed anymore
+  // Get the API_KEY from config
   const API_KEY = config.WEATHERBIT_API_KEY;
   
   // Log it to verify it's using the right value
   console.log('AppProvider - Using BASE_URL:', BASE_URL);
-  console.log('AppProvider - Using API_KEY:', API_KEY);
+  console.log('AppProvider - Environment:', config.ENV);
 
   const getLocationAndWeather = async () => {
     const { status } = await Location.requestForegroundPermissionsAsync();

@@ -18,7 +18,7 @@ import {
   Divider,
 } from 'react-native-paper';
 import { useAppContext } from '../context/AppContext.jsx';
-import config from '../../config';
+import config from '../config';
 
 export default function Alerts() {
   const [visible, setVisible] = useState(false);
