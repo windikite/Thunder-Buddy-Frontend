@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
-  Linking,
   ScrollView,
   TouchableOpacity,
 } from 'react-native';
@@ -16,11 +15,12 @@ import {
 } from 'react-native-paper';
 import { useAppContext } from '../context/AppContext.jsx';
 import { pushUser } from '../queries.js';
+import config from '../config';
 
 export default function AlertCard() {
   const [visible, setVisible] = useState(false);
   const { alert, setAlert } = useAppContext();
-  const { weatherCoords, authToken, user, BASE_URL, expoPushToken, API_KEY } =
+  const { weatherCoords, authToken, user, BASE_URL, expoPushToken } =
     useAppContext();
 
   const dummyAlert = {
@@ -54,7 +54,7 @@ export default function AlertCard() {
   useEffect(() => {
     if (weatherCoords && weatherCoords.latitude && weatherCoords.longitude) {
       fetch(
-        `https://api.weatherbit.io/v2.0/alerts?lat=${weatherCoords.latitude}&lon=${weatherCoords.longitude}&key=${API_KEY}`
+        `https://api.weatherbit.io/v2.0/current?lat=${weatherCoords.latitude}&lon=${weatherCoords.longitude}&key=${config.WEATHERBIT_API_KEY}`
       )
         .then(response => {
           if (!response.ok) {
@@ -79,12 +79,6 @@ export default function AlertCard() {
 
   const openModal = () => setVisible(true);
   const closeModal = () => setVisible(false);
-
-  const openLink = uri => {
-    if (uri) {
-      Linking.openURL(uri);
-    }
-  };
 
   const handleDummyAlert = () => {
     setAlert(dummyAlert.alerts[0]);
@@ -223,16 +217,6 @@ export default function AlertCard() {
             <Button mode="contained" onPress={closeModal}>
               <Text>Close</Text>
             </Button>
-            {alert?.uri && (
-              <Button
-                mode="contained"
-                onPress={() => openLink(alert.uri)}
-                style={{ backgroundColor: '#B22222' }}
-                labelStyle={{ color: 'white' }}
-              >
-                <Text>View Official Alert</Text>
-              </Button>
-            )}
           </View>
         </Modal>
       </Portal>

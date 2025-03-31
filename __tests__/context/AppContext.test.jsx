@@ -1,10 +1,23 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { render, waitFor, act } from '@testing-library/react-native';
-import { Text, View, Platform, Alert } from 'react-native';
+import { Text, View } from 'react-native';
+import { AppProvider, useAppContext } from '../../app/context/AppContext';
+import * as Location from 'expo-location';
+import * as Notifications from 'expo-notifications';
+
+// Mock the config module instead of environment variables
+jest.mock('../../app/config', () => ({
+  WEATHERBIT_API_KEY: 'test_api_key',
+  API_URL: 'localhost',
+  API_PORT: '5000',
+  AUTH_DOMAIN: 'dev-test.us.auth0.com',
+  CLIENT_ID: 'test_client_id',
+  getBaseUrl: () => 'http://localhost:5000'
+}));
 
 // Mock react-native-dotenv using a direct approach
 jest.mock('react-native-dotenv', () => ({
-  DEV_IP: '192.168.1.1'
+  API_URL: '192.168.1.1'
 }));
 
 // Mock dependencies
@@ -33,11 +46,6 @@ jest.mock('react-native/Libraries/Utilities/Platform', () => ({
 jest.mock('react-native/Libraries/Alert/Alert', () => ({
   alert: jest.fn()
 }));
-
-// Import the real AppContext implementation (now that we've fixed the bug)
-import { AppProvider, useAppContext } from '../../app/context/AppContext';
-import * as Location from 'expo-location';
-import * as Notifications from 'expo-notifications';
 
 // Suppress specific console logs for cleaner test output
 beforeAll(() => {

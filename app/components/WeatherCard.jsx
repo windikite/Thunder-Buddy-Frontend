@@ -3,6 +3,7 @@ import { Image, Button } from 'react-native';
 import { Box, Text } from '../stylesheets/RestyleComponents';
 import { useAppContext } from '../context/AppContext';
 import { pushUser } from '../queries';
+import config from '../config';
 import { theme } from '../stylesheets/theme';
 
 export default function WeatherCard() {
@@ -14,6 +15,10 @@ export default function WeatherCard() {
     BASE_URL,
     expoPushToken,
   } = useAppContext();
+    
+  // Use config as fallback if context value is undefined
+  const weatherbitApiKey = API_KEY || config.WEATHERBIT_API_KEY;
+  
   const [weatherData, setWeatherData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -22,9 +27,13 @@ export default function WeatherCard() {
     if (!weatherCoords) return;
     setLoading(true);
     setError(null);
+    
+    // Log the API key being used for debugging
+    console.log('WeatherCard - Using API key for fetch:', weatherbitApiKey);
+    
     try {
       const response = await fetch(
-        `https://api.weatherbit.io/v2.0/current?lat=${weatherCoords.latitude}&lon=${weatherCoords.longitude}&key=${API_KEY}&include=minutely`
+        `https://api.weatherbit.io/v2.0/current?lat=${weatherCoords.latitude}&lon=${weatherCoords.longitude}&key=${weatherbitApiKey}&include=minutely`
       );
       const data = await response.json();
       if (response.ok && data.data && data.data.length > 0) {
@@ -131,7 +140,7 @@ export default function WeatherCard() {
         Humidity: {humidity}%
       </Text>
       {error && (
-        <Text variant="body" color="red" marginTop="s">
+        <Text variant="body" color="bgWarning" marginTop="s">
           {error}
         </Text>
       )}

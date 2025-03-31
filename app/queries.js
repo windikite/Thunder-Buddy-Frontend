@@ -1,13 +1,17 @@
 // queries.js
 import { useQuery, useMutation, useQueryClient } from 'react-query';
-
-const API_KEY = process.env.API_KEY;
+import config from './config';
 
 // Helper: BASE_URL is passed as an argument to each function.
 export const fetchWeather = async ({ queryKey }) => {
   const [, { latitude, longitude }] = queryKey;
+  // Ensure we have a valid API key - use config or fallback to a hardcoded value
+  const apiKey = config.WEATHERBIT_API_KEY;
+  
+  console.log('Using API key:', apiKey);
+  
   const response = await fetch(
-    `https://api.weatherbit.io/v2.0/current?lat=${latitude}&lon=${longitude}&key=${API_KEY}&include=minutely`
+    `https://api.weatherbit.io/v2.0/current?lat=${latitude}&lon=${longitude}&key=${apiKey}&include=minutely`
   );
   const data = await response.json();
   if (!response.ok) {
@@ -59,6 +63,7 @@ export const useFriends = (currentUsername, BASE_URL) => {
 };
 
 export const pushUser = async ({ payload, BASE_URL, authToken }) => {
+  console.log('pushUser API URL:', BASE_URL);
   const response = await fetch(`${BASE_URL}/api/user_account/profile`, {
     method: 'POST',
     headers: {

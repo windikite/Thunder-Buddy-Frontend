@@ -4,6 +4,16 @@ import { NavigationContainer } from '@react-navigation/native';
 import MainTabs from '../app/components/MainTabs';
 import { jest, describe, test, expect } from '@jest/globals';
 
+// Mock the config module instead of environment variables
+jest.mock('../app/config', () => ({
+  WEATHERBIT_API_KEY: 'test_api_key',
+  API_URL: 'localhost',
+  API_PORT: '5000',
+  AUTH_DOMAIN: 'dev-test.us.auth0.com',
+  CLIENT_ID: 'test_client_id',
+  getBaseUrl: () => 'http://localhost:5000'
+}));
+
 // Mock the navigation dependencies
 jest.mock('@react-navigation/bottom-tabs', () => ({
   createBottomTabNavigator: () => ({

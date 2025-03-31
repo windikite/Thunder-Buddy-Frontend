@@ -2,19 +2,17 @@ import React, { createContext, useState, useContext, useEffect } from 'react';
 import * as Location from 'expo-location';
 import * as Notifications from 'expo-notifications';
 import { Platform, Alert } from 'react-native';
+import config from '../config';
 
 const AppContext = createContext();
 
-const BASE_URL =
-  Platform.OS === 'web'
-    ? 'http://localhost:5000'
-    : `http://${process.env.DEV_IP}:5000`;
-
-// const BASE_URL = 'http://thunderbuddy.ddns.net:5000';
-
-const API_KEY = process.env.API_KEY;
-
-console.log('BASE_URL:', BASE_URL);
+// Log current config values
+console.log('AppContext.jsx - Current config:', {
+  ENV: config.ENV,
+  API_URL: config.API_URL,
+  API_PORT: config.API_PORT, 
+  baseUrl: config.getBaseUrl()
+});
 
 export const AppProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -24,6 +22,16 @@ export const AppProvider = ({ children }) => {
   const [expoPushToken, setExpoPushToken] = useState(null);
   const [initialLoadComplete, setInitialLoadComplete] = useState(false);
   const [loading, setLoading] = useState(true);
+
+  // Get the BASE_URL fresh from config
+  const BASE_URL = config.getBaseUrl();
+  
+  // Get the API_KEY from config
+  const API_KEY = config.WEATHERBIT_API_KEY;
+  
+  // Log it to verify it's using the right value
+  console.log('AppProvider - Using BASE_URL:', BASE_URL);
+  console.log('AppProvider - Environment:', config.ENV);
 
   const getLocationAndWeather = async () => {
     const { status } = await Location.requestForegroundPermissionsAsync();

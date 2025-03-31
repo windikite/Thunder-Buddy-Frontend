@@ -8,8 +8,25 @@ ThunderBuddyFrontend is an Expo-based React Native application that provides a s
 
 - **Login & Home Screens**: A login screen that simulates authentication (using a fake API) and a home screen that greets the user.
 - **Manual Routing with React Navigation**: Uses a native stack navigator to manage screen transitions.
-- **Context API for State Management**: Manages user state (username) with React’s Context API.
+- **Context API for State Management**: Manages user state (username) with React's Context API.
 - **Tailwind Styling via NativeWind**: Applies utility-first styling using NativeWind, which integrates Tailwind CSS classes into React Native.
+
+## Environment Configuration
+
+Thunder Buddy supports two environments:
+- Local (development)
+- Production
+
+To switch between environments, edit the LOCAL_ENV variable in the `.env` file:
+```
+# For local development:
+LOCAL_ENV=true
+
+# For production:
+LOCAL_ENV=false
+```
+
+For detailed instructions, see [ENVIRONMENT.md](./ENVIRONMENT.md).
 
 ## Getting Started
 
@@ -90,13 +107,45 @@ cd ThunderBuddyFrontend
 
 4. **Run the Project**
 
-   Start the Expo development server and clear the cache:
+   You can run the app in different environments:
 
    ```bash
-   npx expo start -c
+   # Run with production environment (default)
+   npm start
+   # or
+   npm run start:prod
+
+   # Run with local development environment
+   npm run start:local
    ```
 
-   This command will launch Expo and provide options to open the app on an Android emulator, iOS simulator, or on a physical device via QR code.
+   The app supports two environments:
+   - **prod**: Uses thunderbuddy.ddns.net as the API server (default)
+   - **local**: Uses localhost for local development
+
+   Environment configurations are stored in `.env.prod` and `.env.local` files.
+
+5. **Custom Environment Setup**
+
+   The app uses a centralized configuration system:
+   
+   - Environment variables are loaded from `.env.prod` or `.env.local` based on the `APP_ENV` variable
+   - The config module (`config/index.js`) provides a unified interface for all configuration values
+   - Environment-specific overrides are applied based on the current environment
+
+   To modify environment settings:
+   1. Edit the appropriate `.env.*` file
+   2. Access values in your code using the config module:
+   
+   ```javascript
+   import config from '../config';
+   
+   // Get API URL with proper protocol
+   const apiUrl = config.getBaseUrl();
+   
+   // Use environment variables
+   const apiKey = config.WEATHERBIT_API_KEY;
+   ```
 
 ## Project Structure
 
@@ -125,7 +174,7 @@ ThunderBuddyFrontend/
 ## Troubleshooting
 
 - **Favicon Error on Web**:  
-  If you encounter an error related to a missing favicon, either add a favicon image at `./assets/images/favicon.png` or remove the `"favicon"` property from your Expo configuration.
+  If you encounter an error related to a missing favicon, either add a favicon image at `./assets/images/favicon.png` or remove the "favicon" property from your Expo configuration.
 
 - **Clearing Cache**:  
   If unexpected behavior occurs, try restarting with a clear cache:

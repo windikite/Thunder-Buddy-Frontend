@@ -10,8 +10,7 @@ import {
 import { Box, Text } from "../stylesheets/RestyleComponents";
 import { useAppContext } from "../context/AppContext.jsx";
 import { theme } from "../stylesheets/theme";
-
-const WEATHERBIT_API_KEY = process.env.WEATHERBIT_API_KEY;
+import config from '../config';
 
 export default function Alerts() {
   const [visible, setVisible] = useState(false);
@@ -63,7 +62,7 @@ export default function Alerts() {
         console.log("Weather context not available or missing lat/lon");
         return;
       }
-      const url = `https://api.weatherbit.io/v2.0/alerts?lat=${weather.lat}&lon=${weather.lon}&key=${WEATHERBIT_API_KEY}`;
+      const url = `https://api.weatherbit.io/v2.0/alerts?lat=${weather.lat}&lon=${weather.lon}&key=${config.WEATHERBIT_API_KEY}`;
       try {
         const response = await fetch(url);
         const data = await response.json();
@@ -98,6 +97,7 @@ export default function Alerts() {
         backgroundColor: theme.colors.bgPrimary,
         padding: theme.spacing.m,
       }}
+      testID="alerts-container"
     >
       {/* Dummy Alert Button */}
       <TouchableOpacity
@@ -111,6 +111,7 @@ export default function Alerts() {
         }}
         accessibilityRole="button"
         accessibilityLabel="Use dummy weather alert for testing"
+        testID="use-dummy-alert-button"
       >
         <Text
           style={{
@@ -124,12 +125,13 @@ export default function Alerts() {
       </TouchableOpacity>
 
       {/* Alert Card */}
-      <Box flex={1}>
+      <Box flex={1} testID="card-wrapper">
         {alert ? (
           <TouchableOpacity
             onPress={() => setVisible(true)}
             accessibilityRole="button"
             accessibilityLabel={`View alert details for ${alert.title}`}
+            testID="alert-card-touchable"
           >
             <Box
               style={{
@@ -141,6 +143,7 @@ export default function Alerts() {
                 padding: theme.spacing.m,
                 position: "relative",
               }}
+               testID="alert-card"
             >
               {/* Card Header */}
               <Box flexDirection="row" alignItems="center">
@@ -194,6 +197,7 @@ export default function Alerts() {
                     right: theme.spacing.m,
                     bottom: theme.spacing.m,
                   }}
+                  testID="affected-contacts-container"
                 >
                   {alert.affectedContacts.map((contact, index) =>
                     contact.picture ? (
@@ -208,6 +212,7 @@ export default function Alerts() {
                         }}
                         accessibilityRole="image"
                         accessibilityLabel={`Profile picture of affected contact ${contact.name}`}
+                        testID={`contact-image-${index}`}
                       />
                     ) : (
                       <Image
@@ -221,6 +226,7 @@ export default function Alerts() {
                         }}
                         accessibilityRole="image"
                         accessibilityLabel={`Generic profile picture for ${contact.name}`}
+                        testID={`contact-image-${index}`}
                       />
                     )
                   )}
@@ -239,6 +245,7 @@ export default function Alerts() {
               padding: theme.spacing.m,
               alignItems: "center",
             }}
+             testID="no-alerts-card"
           >
             <Text
               style={{
@@ -246,6 +253,7 @@ export default function Alerts() {
                 fontSize: 18,
                 textAlign: "center",
               }}
+              testID="no-alerts-text"
             >
               No active alerts.
             </Text>
@@ -259,6 +267,7 @@ export default function Alerts() {
         transparent={true}
         animationType="slide"
         onRequestClose={() => setVisible(false)}
+        testID="alert-modal"
       >
         <Box
           style={{
@@ -285,6 +294,7 @@ export default function Alerts() {
                 fontWeight: "bold",
                 marginBottom: theme.spacing.s,
               }}
+              testID="modal-title"
             >
               {alert?.title}
             </Text>
@@ -307,6 +317,7 @@ export default function Alerts() {
                   fontWeight: "bold",
                   color: theme.colors.txtSecondary,
                 }}
+                testID="modal-severity"
               >
                 Severity:
               </Text>{" "}
@@ -324,6 +335,7 @@ export default function Alerts() {
                   fontWeight: "bold",
                   color: theme.colors.txtSecondary,
                 }}
+                testID="modal-effective"
               >
                 Effective:
               </Text>{" "}
@@ -341,6 +353,7 @@ export default function Alerts() {
                   fontWeight: "bold",
                   color: theme.colors.txtSecondary,
                 }}
+                testID="modal-expires"
               >
                 Expires:
               </Text>{" "}
@@ -352,24 +365,27 @@ export default function Alerts() {
                 marginBottom: theme.spacing.s,
                 color: theme.colors.txtPrimary,
               }}
+              testID="modal-expires"
             >
               <Text
                 style={{
                   fontWeight: "bold",
                   color: theme.colors.txtSecondary,
                 }}
+                testID="modal-regions"
               >
                 Affected Regions:
               </Text>{" "}
               {alert ? alert.regions.join(", ") : ""}
             </Text>
-            <ScrollView style={{ marginVertical: theme.spacing.s }}>
+            <ScrollView style={{ marginVertical: theme.spacing.s }} testID="modal-description-scroll">
               <Text
                 style={{
                   color: theme.colors.txtPrimary,
                   fontSize: 16,
                   marginBottom: theme.spacing.s,
                 }}
+                testID="modal-description"
               >
                 {alert?.description}
               </Text>
@@ -380,6 +396,7 @@ export default function Alerts() {
                 justifyContent: "space-between",
                 marginTop: theme.spacing.m,
               }}
+              testID="modal-buttons"
             >
               <TouchableOpacity
                 onPress={() => setVisible(false)}
@@ -391,6 +408,7 @@ export default function Alerts() {
                 }}
                 accessibilityRole="button"
                 accessibilityLabel="Close alert details"
+                testID="close-modal-button"
               >
                 <Text
                   style={{
