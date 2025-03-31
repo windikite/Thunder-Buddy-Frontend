@@ -39,6 +39,10 @@ jobs:
 
       - name: Install Dependencies
         run: npm ci
+      
+      # This step fixes the @env module resolution issue
+      - name: Setup @env Module for ESLint
+        run: bash .github/workflows/env-module-setup.sh
 
       - name: Run Lint
         run: npm run lint
