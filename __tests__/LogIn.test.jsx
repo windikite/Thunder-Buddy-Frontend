@@ -9,28 +9,24 @@ import {
   afterAll,
 } from '@jest/globals';
 import React from 'react';
-import { StyleSheet } from 'react-native';
-import { render, fireEvent, act } from '@testing-library/react-native';
+import { fireEvent, act } from '@testing-library/react-native';
+import { render } from './jest-utility';
 import LogIn from '../app/components/LogIn';
 
-// Mock process.env variables before other imports
-// This is set before component renders, not at import time
+// --- Set environment variables before any component renders ---
 beforeAll(() => {
   process.env = {
     ...process.env,
     AUTH_DOMAIN: 'test-domain.example.com',
     CLIENT_ID: 'test-client-id',
   };
-  
-  // Spy on console.log
   jest.spyOn(console, 'log').mockImplementation(() => {});
 });
-
 afterAll(() => {
   console.log.mockRestore();
 });
 
-// Update mock for react-native-paper to force Button to always have testID and data-testid as 'login-button'
+// --- Mock react-native-paper so that the Button always has testID "login-button" ---
 jest.mock('react-native-paper', () => {
   return {
     Button: props => {
@@ -41,6 +37,7 @@ jest.mock('react-native-paper', () => {
           ...props,
           testID: 'login-button',
           'data-testid': 'login-button',
+          disabled: props.disabled,
         },
         props.children
       );
@@ -49,63 +46,36 @@ jest.mock('react-native-paper', () => {
       const React = require('react');
       return React.createElement('div', null, children);
     },
-    // Include any other components if needed
   };
 });
 
-// Mock for Shopify Restyle
+// --- Minimal mock for Shopify Restyle (Box and Text) ---
 jest.mock('@shopify/restyle', () => {
   const React = require('react');
-  const BoxComponent = React.forwardRef(({ children, ...props }, ref) => 
-    React.createElement('div', { ...props, ref }, children)
-  );
-  BoxComponent.displayName = 'Box';
-  
-  const TextComponent = React.forwardRef(({ children, ...props }, ref) => 
-    React.createElement('span', { ...props, ref }, children)
-  );
-  TextComponent.displayName = 'Text';
-  
+  const Box = props => React.createElement('div', { ...props }, props.children);
+  Box.displayName = 'Box';
+  const Text = props => React.createElement('span', { ...props }, props.children);
+  Text.displayName = 'Text';
   return {
-    createBox: jest.fn(() => BoxComponent),
-    createText: jest.fn(() => TextComponent),
     ThemeProvider: ({ children }) => children,
-    createTheme: jest.fn(() => ({
-      spacing: { s: 8, m: 16, l: 24, xl: 32 },
-      colors: {
-        bgPrimary: '#19191B',
-        bgSecondary: '#23232A',
-        bgTertiary: '#33334A',
-        txtPrimary: '#EEEEB1',
-        txtSecondary: '#7E849A',
-        btnPrimary: '#2B3968',
-        btnSecondary: '#FFFFFF',
-      },
-      textVariants: {
-        header: { fontSize: 24, fontWeight: 'bold' },
-        body: { fontSize: 16 },
-      }
-    }))
+    createBox: () => Box,
+    createText: () => Text,
+    createTheme: jest.fn(() => ({})),
   };
 });
 
-/* Polyfill for StyleSheet.flatten */
-if (typeof StyleSheet.flatten !== 'function') {
-  StyleSheet.flatten = style => style;
-}
-
-// Mock navigation
+// --- Mock navigation ---
 const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: mockNavigate }),
 }));
 
-// Mock expo-web-browser
+// --- Mock expo-web-browser ---
 jest.mock('expo-web-browser', () => ({
   maybeCompleteAuthSession: jest.fn(),
 }));
 
-// Mock expo-auth-session
+// --- Mock expo-auth-session ---
 const mockPromptAsync = jest.fn();
 const mockRequest = {
   type: 'success',
@@ -117,147 +87,72 @@ jest.mock('expo-auth-session', () => ({
   ResponseType: { Code: 'code' },
 }));
 
-// Mock react-native
-jest.mock('react-native', () => ({
-  Platform: {
-    OS: 'ios',
-    select: obj => obj.ios,
-  },
-  StyleSheet: {
-    create: styles => styles,
-  },
-  Text: ({ children, style, ...rest }) => (
-    <span style={style} {...rest}>
-      {children}
-    </span>
-  ),
-  View: ({ children, style, ...rest }) => (
-    <div style={style} {...rest}>
-      {children}
-    </div>
-  ),
-  SafeAreaView: ({ children, style, ...rest }) => (
-    <div style={style} {...rest}>
-      {children}
-    </div>
-  ),
-  TouchableOpacity: props => {
-    const { testID, ...otherProps } = props;
-    return (
-      <button data-testid={testID} {...otherProps}>
-        {props.children}
-      </button>
-    );
-  },
-  // Added mocks for Appearance and AccessibilityInfo to prevent errors in react-native-paper
-  Appearance: {
-    addChangeListener: () => {},
-    removeChangeListener: () => {},
-  },
-  AccessibilityInfo: {
-    addEventListener: () => {},
-    removeEventListener: () => {},
-  },
-}));
+// --- Control Platform via react-native ---
+jest.mock('react-native', () => {
+  const RN = jest.requireActual('react-native');
+  return {
+    ...RN,
+    Platform: {
+      OS: 'ios', // default to native; we'll override for web tests
+      select: obj => obj.ios,
+    },
+    StyleSheet: {
+      create: styles => styles,
+      flatten: style => style,
+    },
+  };
+});
 
-// Mock COLORS
-jest.mock('../constants/COLORS', () => ({
-  COLORS: {
-    PRIMARY: '#007AFF',
-    DISABLED: '#CCCCCC',
-    WHITE: '#FFFFFF',
-  },
-}));
-
-// Mock AppContext
+// --- Mock AppContext ---
 jest.mock('../app/context/AppContext', () => ({
-  useAppContext: jest.fn(() => ({})),
-}));
-
-// Mock theme
-jest.mock('../app/stylesheets/theme', () => ({
-  theme: {
-    colors: {
-      bgPrimary: '#19191B',
-      bgSecondary: '#23232A',
-      bgTertiary: '#33334A',
-      txtPrimary: '#EEEEB1',
-      txtSecondary: '#7E849A',
-      btnPrimary: '#2B3968',
-      btnSecondary: '#FFFFFF',
-    },
-    spacing: {
-      s: 8,
-      m: 16,
-      l: 24,
-      xl: 32,
-    },
-    textVariants: {
-      header: {
-        fontSize: 24,
-        fontWeight: 'bold',
-      },
-      body: {
-        fontSize: 16,
-      },
-    },
-  },
+  useAppContext: jest.fn(),
 }));
 
 describe('LogIn Component', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    // Reset Platform.OS to ios by default
-    require('react-native').Platform.OS = 'ios';
+    // Default context: no logged-in user; auth request is ready (i.e. mockRequest is non-null)
+    require('../app/context/AppContext').useAppContext.mockReturnValue({
+      user: null,
+      BASE_URL: 'https://api.example.com',
+    });
   });
 
-  it('renders correctly with all required elements', () => {
-    const { getByTestId, toJSON } = render(<LogIn />);
-    const button = getByTestId('login-button');
-    expect(button).toBeTruthy();
-    const tree = toJSON();
-    expect(JSON.stringify(tree)).toMatch(/Login/);
-  });
+  describe('General Rendering & States', () => {
+    it('renders correctly with login button', () => {
+      const { getByTestId, toJSON } = render(<LogIn />);
+      const button = getByTestId('login-button');
+      expect(button).toBeTruthy();
+      const tree = toJSON();
+      expect(JSON.stringify(tree)).toMatch(/Login/);
+    });
 
-  it('disables login button when auth request is not ready', () => {
-    // Mock request as null to simulate not ready state
-    require('expo-auth-session').useAuthRequest.mockReturnValueOnce([
-      null,
-      null,
-      mockPromptAsync,
-    ]);
+    it('disables login button when auth request is not ready', () => {
+      // Simulate not ready state by returning null for the request.
+      require('expo-auth-session').useAuthRequest.mockReturnValueOnce([
+        null,
+        null,
+        mockPromptAsync,
+      ]);
+      const { getByTestId } = render(<LogIn />);
+      const button = getByTestId('login-button');
+      expect(button.props.disabled).toBeTruthy();
+    });
 
-    const { getByTestId } = render(<LogIn />);
-    const button = getByTestId('login-button');
-
-    expect(button.props.disabled).toBeTruthy();
-  });
-
-  it('enables login button when auth request is ready', () => {
-    // Mock request as ready
-    require('expo-auth-session').useAuthRequest.mockReturnValueOnce([
-      mockRequest,
-      null,
-      mockPromptAsync,
-    ]);
-
-    const { getByTestId } = render(<LogIn />);
-    const button = getByTestId('login-button');
-
-    expect(button.props.disabled).toBeFalsy();
+    it('enables login button when auth request is ready', () => {
+      // Default mock returns mockRequest, so button should be enabled.
+      const { getByTestId } = render(<LogIn />);
+      const button = getByTestId('login-button');
+      expect(button.props.disabled).toBeFalsy();
+    });
   });
 
   describe('Web Platform', () => {
     beforeEach(() => {
-      // Set platform to web
+      // Override platform for web tests.
       require('react-native').Platform.OS = 'web';
-
-      // Mock window.location
-      global.window = {
-        location: { href: '' },
-      };
+      global.window = { location: { href: '' } };
     });
-
     afterEach(() => {
       delete global.window;
     });
@@ -270,20 +165,16 @@ describe('LogIn Component', () => {
         fireEvent.press(button);
       });
 
-      const expectedUrl = new URL(`https://${process.env.AUTH_DOMAIN}/authorize`);
-      expectedUrl.searchParams.append('client_id', process.env.CLIENT_ID);
-      expectedUrl.searchParams.append('scope', 'openid profile email');
-      expectedUrl.searchParams.append('response_type', 'code');
-      expectedUrl.searchParams.append(
-        'redirect_uri',
-        'https://test.redirect.uri'
-      );
-      expectedUrl.searchParams.append(
-        'audience',
-        `https://${process.env.AUTH_DOMAIN}/api/v2/`
-      );
-
-      expect(window.location.href).toBe(expectedUrl.toString());
+      // Build expected URL.
+      const params = new URLSearchParams({
+        client_id: process.env.CLIENT_ID,
+        scope: 'openid profile email',
+        response_type: 'code',
+        redirect_uri: 'https://test.redirect.uri',
+        audience: `https://${process.env.AUTH_DOMAIN}/api/v2/`,
+      });
+      const expectedUrl = `https://${process.env.AUTH_DOMAIN}/authorize?${params.toString()}`;
+      expect(window.location.href).toBe(expectedUrl);
     });
   });
 
@@ -292,7 +183,7 @@ describe('LogIn Component', () => {
       require('react-native').Platform.OS = 'ios';
     });
 
-    it('calls promptAsync on native platforms', async () => {
+    it('calls promptAsync on native platforms when login button is pressed', async () => {
       const { getByTestId } = render(<LogIn />);
       const button = getByTestId('login-button');
 
@@ -303,8 +194,8 @@ describe('LogIn Component', () => {
       expect(mockPromptAsync).toHaveBeenCalled();
     });
 
-    it('navigates to AuthRedirect on successful auth', async () => {
-      // Mock successful auth response
+    it('navigates to AuthRedirect on successful auth response', async () => {
+      // Simulate a successful auth response.
       const mockResponse = {
         type: 'success',
         params: { code: 'test-auth-code' },
@@ -316,29 +207,22 @@ describe('LogIn Component', () => {
       ]);
 
       render(<LogIn />);
-
-      // Wait for effect to run
       await act(async () => {
         await Promise.resolve();
       });
 
       expect(mockNavigate).toHaveBeenCalledWith('AuthRedirect', {
         code: 'test-auth-code',
-        codeVerifier: 'test-verifier',
+        codeVerifier: mockRequest.codeVerifier,
       });
     });
 
-    it('handles auth error response', async () => {
-      // Mock console.error
-      const mockConsoleError = jest
-        .spyOn(console, 'error')
-        .mockImplementation(() => {});
-
-      // Mock error response
+    it('handles auth error response on native platforms', async () => {
       const mockResponse = {
         type: 'error',
         error: 'test-error',
       };
+      const mockConsoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
       require('expo-auth-session').useAuthRequest.mockReturnValueOnce([
         mockRequest,
         mockResponse,
@@ -346,16 +230,11 @@ describe('LogIn Component', () => {
       ]);
 
       render(<LogIn />);
-
-      // Wait for effect to run
       await act(async () => {
         await Promise.resolve();
       });
 
-      expect(mockConsoleError).toHaveBeenCalledWith(
-        'Mobile auth error:',
-        'test-error'
-      );
+      expect(mockConsoleError).toHaveBeenCalledWith('Mobile auth error:', 'test-error');
       mockConsoleError.mockRestore();
     });
   });

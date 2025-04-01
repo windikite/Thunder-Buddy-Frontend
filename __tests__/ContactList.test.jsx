@@ -1,18 +1,11 @@
-/* global */
+/* global describe, it, expect, jest, beforeEach, afterEach */
 import React from 'react';
-import { render } from '@testing-library/react-native';
-import {
-  describe,
-  it,
-  expect,
-  jest,
-  beforeEach,
-  afterEach,
-} from '@jest/globals';
+import { render } from './jest-utility';
+import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
 import ContactList from '../app/components/ContactList';
 import { useAppContext } from '../app/context/AppContext';
 
-// Mock the useFriends hook
+// --- Mock the useFriends hook ---
 jest.mock('../app/queries', () => ({
   useFriends: jest.fn(() => ({
     data: [],
@@ -21,71 +14,31 @@ jest.mock('../app/queries', () => ({
   })),
 }));
 
-// Mock the AppContext
+// --- Mock the AppContext ---
 jest.mock('../app/context/AppContext', () => ({
   useAppContext: jest.fn(),
 }));
-
-// Mock components that ContactList depends on
-jest.mock('react-native-paper', () => {
-  const MockCard = ({ children, style }) => {
-    const React = require('react');
-    return React.createElement('div', { style }, children);
-  };
-  MockCard.displayName = 'Card';
-
-  // Add Content as a property to MockCard
-  const MockCardContent = ({ children, style }) => {
-    const React = require('react');
-    return React.createElement('div', { style }, children);
-  };
-  MockCardContent.displayName = 'Card.Content';
-
-  MockCard.Content = MockCardContent;
-
-  const MockAvatarIcon = ({ size, icon, style }) => {
-    const React = require('react');
-    return React.createElement(
-      'div',
-      { style, 'data-icon': icon, 'data-size': size },
-      null
-    );
-  };
-  MockAvatarIcon.displayName = 'Avatar.Icon';
-
-  return {
-    Card: MockCard,
-    Avatar: {
-      Icon: MockAvatarIcon,
-      Image: 'MockAvatarImage',
-    },
-  };
-});
 
 describe('ContactList', () => {
   const mockContacts = [
     {
       user_id: '1',
       name: 'John Doe',
-      weather: {
-        icon: 'c01d',
-      },
+      weather: { icon: 'c01d' },
       alert: null,
       picture: null,
     },
     {
       user_id: '2',
       name: 'Jane Smith',
-      weather: {
-        icon: 'r01d',
-      },
+      weather: { icon: 'r01d' },
       alert: 'Flood Warning',
       picture: 'https://example.com/picture.jpg',
     },
   ];
 
   beforeEach(() => {
-    // Setup default mock for useAppContext
+    // Provide a default context value for the component.
     useAppContext.mockReturnValue({
       user: {
         id: 'test-user-id',
@@ -108,46 +61,46 @@ describe('ContactList', () => {
   });
 
   it('renders an empty list when no contacts are provided', () => {
-    const { queryByText: query } = render(<ContactList />);
-    expect(query('John Doe')).toBeNull();
+    // By default, useFriends returns an empty array.
+    const { queryByText } = render(<ContactList />);
+    expect(queryByText('John Doe')).toBeNull();
+    expect(queryByText('Jane Smith')).toBeNull();
   });
 
-  it('renders contact cards with names', () => {
-    // Mock useFriends to return our test data
+  it('renders contact cards with names when contacts are provided', () => {
+    // Override useFriends to return our test data.
     require('../app/queries').useFriends.mockReturnValueOnce({
       data: mockContacts,
       isLoading: false,
       error: null,
     });
 
-    // Just test that the component renders successfully and useFriends was called
-    render(<ContactList />);
-    expect(require('../app/queries').useFriends).toHaveBeenCalled();
+    const { getByText } = render(<ContactList />);
+    expect(getByText('John Doe')).toBeTruthy();
+    expect(getByText('Jane Smith')).toBeTruthy();
   });
 
   it('handles loading state correctly', () => {
-    // Mock useFriends to return loading state
+    // Mock useFriends to return a loading state.
     require('../app/queries').useFriends.mockReturnValueOnce({
       data: null,
       isLoading: true,
       error: null,
     });
-
-    render(<ContactList />);
-    // Component should render without crashing
-    expect(require('../app/queries').useFriends).toHaveBeenCalled();
+    const { getByText } = render(<ContactList />);
+    expect(getByText('Loading contacts...')).toBeTruthy();
   });
 
   it('handles error state correctly', () => {
-    // Mock useFriends to return error state
+    // Mock useFriends to return an error.
     require('../app/queries').useFriends.mockReturnValueOnce({
       data: null,
       isLoading: false,
       error: new Error('Failed to load contacts'),
     });
-
-    render(<ContactList />);
-    // Component should render without crashing
-    expect(require('../app/queries').useFriends).toHaveBeenCalled();
+    const { getByText } = render(<ContactList />);
+    expect(
+      getByText('Error loading contacts: Failed to load contacts')
+    ).toBeTruthy();
   });
 });

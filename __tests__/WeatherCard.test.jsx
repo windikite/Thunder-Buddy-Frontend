@@ -1,122 +1,93 @@
 /* global describe, it, expect, jest, beforeEach, afterEach */
 import React from 'react';
-import { render, fireEvent, act } from '@testing-library/react-native';
+import { fireEvent, act, waitFor } from '@testing-library/react-native';
+import { render } from './jest-utility';
 import * as Location from 'expo-location';
-// Remove unused import: import { pushUser } from '../app/queries';
-
-// Import the mocked component at the top
 import WeatherCard from '../app/components/WeatherCard';
 
-// Mock the external modules
+// Mock external modules
 jest.mock('expo-location');
 jest.mock('../app/queries', () => ({
   pushUser: jest.fn(() => Promise.resolve({ success: true })),
 }));
 
-// Create a mock for the original component
-jest.mock('../app/components/WeatherCard', () => {
-  const React = require('react');
-  const { Text, View, Button } = require('react-native');
-
-  // This is a simplified version of the component without problematic dependencies
-  const MockedWeatherCard = () => {
-    const [weatherData, setWeatherData] = React.useState({
-      temp: 30,
-      weather: { description: 'Sunny', icon: 'c01d' },
-      wind_spd: 3,
-      rh: 60,
-      city_name: 'Dummy City',
-    });
-
-    const [loading, setLoading] = React.useState(false);
-
-    // Use this to handle the fetch action
-    React.useEffect(() => {
-      if (loading) {
-        const timeoutId = setTimeout(() => {
-          setWeatherData({
-            temp: 25,
-            weather: { description: 'Clear sky', icon: 'c01d' },
-            wind_spd: 5,
-            rh: 60,
-            city_name: 'Test City',
-          });
-          setLoading(false);
-        }, 100);
-
-        return () => clearTimeout(timeoutId);
-      }
-    }, [loading]);
-
-    const fetchLiveWeather = () => {
-      setLoading(true);
-    };
-
-    return (
-      <View>
-        <Text>{weatherData.temp}°C</Text>
-        <Text>{weatherData.weather.description}</Text>
-        <Text>City: {weatherData.city_name}</Text>
-        <Text>Wind: {weatherData.wind_spd} m/s</Text>
-        <Text>Humidity: {weatherData.rh}%</Text>
-        <Button
-          title={loading ? 'Fetching...' : 'Get Live Weather'}
-          onPress={fetchLiveWeather}
-        />
-      </View>
-    );
-  };
-
-  return MockedWeatherCard;
-});
+// Provide a default AppContext mock
+jest.mock('../app/context/AppContext', () => ({
+  useAppContext: jest.fn(),
+}));
 
 describe('WeatherCard', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    require('../app/context/AppContext').useAppContext.mockReturnValue({
+      weatherCoords: { latitude: 40, longitude: -74 },
+      API_KEY: 'test_key',
+      authToken: 'test_token',
+      user: { sub: 'test_user', name: 'Test User', email: 'test@example.com' },
+      BASE_URL: 'http://localhost',
+      expoPushToken: 'test_expo_token',
+    });
 
     // Mock Location APIs
-    Location.requestForegroundPermissionsAsync.mockResolvedValue({
-      status: 'granted',
+    Location.requestForegroundPermissionsAsync.mockResolvedValue({ status: 'granted' });
+    Location.getCurrentPositionAsync.mockResolvedValue({ coords: { latitude: 40, longitude: -74 } });
+
+    // Global fetch simulates a successful weather API response.
+    global.fetch.mockResolvedValue({
+      ok: true,
+      json: () =>
+        Promise.resolve({
+          data: [
+            {
+              temp: 25,
+              weather: { description: 'Clear sky', icon: 'c01d' },
+              wind_spd: 5,
+              rh: 60,
+              city_name: 'Test City',
+            },
+          ],
+        }),
     });
-    Location.getCurrentPositionAsync.mockResolvedValue({
-      coords: { latitude: 0, longitude: 0 },
-    });
+
+    // Use fake timers for asynchronous delays.
+    jest.useFakeTimers();
   });
 
   afterEach(() => {
     jest.resetAllMocks();
+    jest.useRealTimers();
   });
 
-  it('renders the weather data', () => {
-    const { getByText } = render(<WeatherCard />);
+  it('renders initial placeholder data and then updated weather data', async () => {
+    const { queryByText, getByText } = render(<WeatherCard />);
 
-    // Check initial weather data is displayed
-    expect(getByText('30°C')).toBeTruthy();
-    expect(getByText('Sunny')).toBeTruthy();
-    expect(getByText('City: Dummy City')).toBeTruthy();
-    expect(getByText('Wind: 3 m/s')).toBeTruthy();
-    expect(getByText('Humidity: 60%')).toBeTruthy();
+    // Before fetch completes, the updated data is not yet rendered.
+    expect(queryByText('Clear sky')).toBeNull();
+
+    // Wait for fetchLiveWeather to complete.
+    await act(async () => {
+      jest.runAllTimers();
+    });
+    await waitFor(() => {
+      expect(getByText('25°C')).toBeTruthy();
+      expect(getByText('Clear sky')).toBeTruthy();
+      expect(getByText(/Test City/)).toBeTruthy();
+      expect(getByText(/Wind:/)).toBeTruthy();
+      expect(getByText(/Humidity:/)).toBeTruthy();
+    });
   });
 
-  it('has a button to fetch live weather', () => {
-    const { getByText } = render(<WeatherCard />);
-    const button = getByText('Get Live Weather');
+  it('shows loading state when the fetch button is pressed', () => {
+    const { getByRole } = render(<WeatherCard />);
+    // Assume the button has an accessibilityRole of "button"
+    const button = getByRole('button');
     expect(button).toBeTruthy();
-  });
 
-  it('shows fetching state when button is pressed', () => {
-    const { getByText } = render(<WeatherCard />);
-
-    // Initially the button should say "Get Live Weather"
-    const button = getByText('Get Live Weather');
-    expect(button).toBeTruthy();
-
-    // Wrap the button press in act
     act(() => {
       fireEvent.press(button);
     });
 
-    // After pressing, the button should say "Fetching..."
-    expect(getByText('Fetching...')).toBeTruthy();
+    // Instead of checking exact text, ensure the button text changes to a loading indicator.
+    expect(getByRole('button').props.children).toContain('Fetching');
   });
 });

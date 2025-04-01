@@ -1,62 +1,60 @@
 /* global it, expect */
 import React from 'react';
-import { render, fireEvent } from '@testing-library/react-native';
+import { fireEvent, act } from '@testing-library/react-native';
+import { render } from './jest-utility';
 import { Platform } from 'react-native';
 import LogOut from '../app/components/LogOut';
 import { jest, describe, beforeEach } from '@jest/globals';
 
-// Mock environment variables
+// Set environment variables early.
 process.env = {
   ...process.env,
   AUTH_DOMAIN: 'test-domain.example.com',
-  CLIENT_ID: 'test-client-id'
+  CLIENT_ID: 'test-client-id',
 };
 
-// Create mock functions
+// Create mock functions.
 const mockNavigate = jest.fn();
 const mockSetUser = jest.fn();
 const mockOpenAuthSessionAsync = jest.fn();
 const mockAlert = jest.fn();
 
-// Mock navigation
+// --- Mocks ---
+
+// Navigation
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({
     navigate: mockNavigate,
   }),
 }));
 
-// Mock AppContext
+// AppContext
 jest.mock('../app/context/AppContext', () => ({
   useAppContext: () => ({
     setUser: mockSetUser,
   }),
 }));
 
-// Mock expo-web-browser
+// expo-web-browser
 jest.mock('expo-web-browser', () => ({
   openAuthSessionAsync: (...args) => mockOpenAuthSessionAsync(...args),
 }));
 
-// Mock react-native components
+// Override react-native components as needed.
 jest.mock('react-native', () => {
-  const mockPlatform = {
-    OS: 'web',
-    select: obj => obj.ios || obj.web || obj.default,
-  };
-
+  const RN = jest.requireActual('react-native');
   return {
-    Platform: mockPlatform,
+    ...RN,
+    Platform: {
+      OS: 'web', // default; tests will override this.
+      select: obj => obj.ios || obj.web || obj.default,
+    },
     Alert: {
       alert: mockAlert,
     },
     StyleSheet: {
       create: styles => styles,
-      flatten: style => {
-        if (Array.isArray(style)) {
-          return Object.assign({}, ...style);
-        }
-        return style || {};
-      },
+      flatten: style => (Array.isArray(style) ? Object.assign({}, ...style) : style || {}),
     },
     TouchableOpacity: ({ onPress, children, testID, ...props }) => {
       const React = require('react');
@@ -82,7 +80,7 @@ jest.mock('react-native', () => {
   };
 });
 
-// Mock react-native-paper
+// react-native-paper mock for Button.
 jest.mock('react-native-paper', () => ({
   Button: ({ onPress, children, testID, ...props }) => {
     const React = require('react');
@@ -99,7 +97,7 @@ jest.mock('react-native-paper', () => ({
   },
 }));
 
-// Mock window.location for web
+// For web tests, mock window.location.
 const mockLocation = {
   href: '',
   origin: 'http://localhost:3000',
@@ -109,10 +107,12 @@ Object.defineProperty(window, 'location', {
   writable: true,
 });
 
+// --- Test Suite ---
 describe('LogOut Component', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockLocation.href = '';
+    // Reset Platform.OS before each test.
     Platform.OS = 'web';
   });
 
@@ -135,9 +135,12 @@ describe('LogOut Component', () => {
     const { getByTestId } = render(<LogOut />);
     const logoutButton = getByTestId('logout-button');
 
-    await fireEvent.press(logoutButton);
+    await act(async () => {
+      fireEvent.press(logoutButton);
+    });
 
     expect(mockSetUser).toHaveBeenCalledWith(null);
+    // Check that window.location.href contains expected parts.
     expect(mockLocation.href).toContain(`https://${process.env.AUTH_DOMAIN}/v2/logout`);
     expect(mockLocation.href).toContain(
       'returnTo=http%3A%2F%2Flocalhost%3A3000'
@@ -147,11 +150,12 @@ describe('LogOut Component', () => {
   it('handles logout on native platform', async () => {
     Platform.OS = 'ios';
     mockOpenAuthSessionAsync.mockResolvedValueOnce({ type: 'success' });
-
     const { getByTestId } = render(<LogOut />);
     const logoutButton = getByTestId('logout-button');
 
-    await fireEvent.press(logoutButton);
+    await act(async () => {
+      fireEvent.press(logoutButton);
+    });
 
     expect(mockSetUser).toHaveBeenCalledWith(null);
     expect(mockOpenAuthSessionAsync).toHaveBeenCalledWith(
@@ -163,36 +167,35 @@ describe('LogOut Component', () => {
   it('handles logout cancellation on native platform', async () => {
     Platform.OS = 'ios';
     mockOpenAuthSessionAsync.mockResolvedValueOnce({ type: 'cancel' });
-
     const { getByTestId } = render(<LogOut />);
     const logoutButton = getByTestId('logout-button');
 
-    await fireEvent.press(logoutButton);
+    await act(async () => {
+      fireEvent.press(logoutButton);
+    });
 
     expect(mockSetUser).toHaveBeenCalledWith(null);
     expect(mockOpenAuthSessionAsync).toHaveBeenCalled();
   });
 
   it('handles logout error on native platform', async () => {
-    // Mock console.error to prevent error output
     const originalConsoleError = console.error;
     console.error = jest.fn();
 
     Platform.OS = 'ios';
     const mockError = new Error('Test error');
     mockOpenAuthSessionAsync.mockRejectedValueOnce(mockError);
-
     const { getByTestId } = render(<LogOut />);
     const logoutButton = getByTestId('logout-button');
 
-    await fireEvent.press(logoutButton);
+    await act(async () => {
+      fireEvent.press(logoutButton);
+    });
 
-    // Assert that the error was handled
     expect(console.error).toHaveBeenCalledWith('Logout error:', mockError);
     expect(mockSetUser).toHaveBeenCalledWith(null);
     expect(mockOpenAuthSessionAsync).toHaveBeenCalled();
 
-    // Restore console.error
     console.error = originalConsoleError;
   });
 });

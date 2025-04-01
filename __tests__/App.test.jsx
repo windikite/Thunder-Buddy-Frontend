@@ -1,337 +1,286 @@
+/* global describe, it, expect, jest, beforeEach, afterEach */
 import React from 'react';
-import { render } from '@testing-library/react-native';
-import MockApp from './MockApp.jsx';
-// Import not used directly, but needed for mocking
-// eslint-disable-next-line no-unused-vars
-import * as Linking from 'expo-linking';
-// eslint-disable-next-line no-unused-vars
-import { NavigationContainer } from '@react-navigation/native';
-// eslint-disable-next-line no-unused-vars
-import { AppProvider } from '../app/context/AppContext';
-import { View } from 'react-native';
+import { render, fireEvent, act, waitFor } from './jest-utility';
+import { Linking, View, Text as RNText } from 'react-native';
+import AlertCard from '../app/components/AlertCard';
+import { useAppContext } from '../app/context/AppContext';
 
-// Mock app/config.js
-jest.mock('../app/config', () => ({
-  default: {
-    ENV: 'test',
-    API_URL: 'localhost',
-    API_PORT: '3000',
-    AUTH_DOMAIN: 'auth.example.com',
-    CLIENT_ID: 'test-client-id-12345',
-    WEATHERBIT_API_KEY: 'test-weather-api-key',
-    getBaseUrl: () => 'http://localhost:3000',
-    getFetchOptions: () => ({ method: 'GET', headers: {} })
-  }
+// --- Mocks for App Context ---
+jest.mock('../app/context/AppContext', () => ({
+  useAppContext: jest.fn(),
 }));
 
-// Setup mock variables first
-const mockNavigationContainer = jest.fn();
-const mockMainTabs = jest.fn();
-const mockLogin = jest.fn();
+// --- Mock Linking API ---
+jest.mock('react-native/Libraries/Linking/Linking', () => ({
+  openURL: jest.fn(),
+}));
 
-// Mock the react-navigation
-const mockReactNavigation = {
-  NavigationContainer: {
-    mock: {
-      calls: []
-    }
-  }
+// --- Mock pushUser from queries ---
+jest.mock('../app/queries.js', () => ({
+  pushUser: jest.fn().mockResolvedValue({ success: true }),
+}));
+
+// --- Minimal mocks for react-native-paper components ---
+// Card
+const Card = ({ children, style, testID }) => <View style={style} testID={testID || 'card'}>{children}</View>;
+Card.displayName = 'Card';
+
+Card.Title = ({ title, subtitle, left, testID }) => (
+  <View testID={testID || 'card-title'}>
+    {left && left()}
+    <RNText testID="card-title-text">{title}</RNText>
+    <RNText testID="card-subtitle-text">{subtitle}</RNText>
+  </View>
+);
+Card.Title.displayName = 'Card.Title';
+
+Card.Content = ({ children }) => <View testID="card-content">{children}</View>;
+Card.Content.displayName = 'Card.Content';
+
+// Portal
+const Portal = ({ children }) => <View testID="portal">{children}</View>;
+Portal.displayName = 'Portal';
+
+// Modal
+const Modal = ({ visible, children }) => (visible ? <View testID="modal">{children}</View> : null);
+Modal.displayName = 'Modal';
+
+// Button (using onTouchEnd as a substitute for onPress)
+const Button = ({ onPress, children, style }) => (
+  <View testID="button" style={style} onTouchEnd={onPress}>
+    {children}
+  </View>
+);
+Button.displayName = 'Button';
+
+// Avatar
+const Avatar = {
+  Icon: ({ icon }) => <View testID="avatar-icon">{icon}</View>,
 };
+Avatar.Icon.displayName = 'Avatar.Icon';
 
-// Mock App to avoid font loading issues
-jest.mock('../App.jsx', () => {
-  const React = require('react');
-  const { View, Text } = require('react-native');
-  
-  // Mock the config import
-  jest.doMock('../app/config', () => {
-    return {
-      default: {
-        ENV: 'test',
-        API_URL: 'localhost',
-        API_PORT: '3000',
-        AUTH_DOMAIN: 'auth.example.com',
-        CLIENT_ID: 'test-client-id-12345',
-        WEATHERBIT_API_KEY: 'test-weather-api-key',
-        getBaseUrl: () => 'http://localhost:3000',
-        getFetchOptions: () => ({ method: 'GET', headers: {} })
-      }
-    };
-  });
-  
-  // Original App component - not used directly but kept for reference
-  // eslint-disable-next-line no-unused-vars
-  const OriginalApp = jest.requireActual('../App.jsx').default;
-  
-  // Create a simplified version without async font loading
-  const MockApp = () => {
-    // Store linking for inspection in tests
-    if (MockApp.onRender) {
-      MockApp.onRender();
-    }
-    
-    // Extract the linking config from the original app - this will be available via MockApp.linking
-    const NavigationContainerMock = ({ children, linking }) => {
-      MockApp.linking = linking;
-      return <View testID="navigation-container">{children}</View>;
-    };
-    
-    // Keep a reference to the original NavigationContainer
-    const origNavContainer = require('@react-navigation/native').NavigationContainer;
-    
-    // Replace with mock during render then restore
-    require('@react-navigation/native').NavigationContainer = NavigationContainerMock;
-    
-    // Render with simplified user state
-    const { useAppContext } = require('../app/context/AppContext');
-    const userState = useAppContext();
-    const hasUser = !!userState.user;
-    
-    // Restore original after we get user state
-    require('@react-navigation/native').NavigationContainer = origNavContainer;
-    
-    // Simple rendering based on auth state
-    return (
-      <View testID="app-root">
-        {hasUser ? (
-          <View testID="main-screen">
-            <Text>MainTabs Screen</Text>
-          </View>
-        ) : (
-          <View testID="login-screen">
-            <Text>LogIn Screen</Text>
-          </View>
-        )}
-      </View>
-    );
-  };
-  
-  // Static properties to store data from rendering
-  MockApp.linking = null; 
-  MockApp.onRender = null;
-  
-  return MockApp;
-});
+// Divider
+const Divider = ({ style }) => <View testID="divider" style={style} />;
+Divider.displayName = 'Divider';
 
-// Mock font loading
-jest.mock('expo-font', () => ({
-  loadAsync: jest.fn().mockResolvedValue(true),
-  isLoaded: jest.fn(() => true),
-  __internal__: {
-    initialize: jest.fn(),
-  },
-}));
+// Text
+const Text = ({ children, style }) => <RNText testID="text" style={style}>{children}</RNText>;
+Text.displayName = 'Text';
 
-// Mock import components with testIDs
-jest.mock('../app/components/LogIn', () => {
-  const { View, Text } = require('react-native');
-  return function MockLogIn() {
-    return (
-      <View testID="login-screen">
-        <Text>LogIn Screen</Text>
-      </View>
-    );
-  };
-});
-
-jest.mock('../app/components/AuthRedirect', () => {
-  const { View, Text } = require('react-native');
-  return function MockAuthRedirect() {
-    return (
-      <View testID="auth-redirect-screen">
-        <Text>AuthRedirect Screen</Text>
-      </View>
-    );
-  };
-});
-
-jest.mock('../app/components/MainTabs', () => {
-  const { View, Text } = require('react-native');
-  return function MockMainTabs() {
-    return (
-      <View testID="main-screen">
-        <Text>MainTabs Screen</Text>
-      </View>
-    );
-  };
-});
-
-// Mock react-native-paper Provider
+// Mock react-native-paper module
 jest.mock('react-native-paper', () => ({
-  Provider: ({ children }) => children,
+  Card,
+  Portal,
+  Modal,
+  Button,
+  Avatar,
+  Divider,
+  Text,
 }));
 
-// Mock the AppContext
-jest.mock('../app/context/AppContext', () => {
-  const mockSetUser = jest.fn();
-  const mockAuthState = { user: null };
-  
-  return {
-    AppProvider: ({ children }) => children,
-    useAppContext: jest.fn().mockImplementation(() => {
-      return {
-        ...mockAuthState,
-        setUser: (newUser) => {
-          mockAuthState.user = newUser;
-          mockSetUser(newUser);
-        },
-        BASE_URL: 'http://mock-api-url.com',
-      };
-    }),
-  };
-});
-
-// Mock react-query
-jest.mock('react-query', () => ({
-  QueryClient: jest.fn().mockImplementation(() => ({})),
-  QueryClientProvider: ({ children }) => children,
-}));
-
-// Mock Linking
-jest.mock('expo-linking', () => ({
-  createURL: jest.fn().mockReturnValue('exp://mock-url'),
-}));
-
-// Mock expo-location
-jest.mock('expo-location', () => ({
-  requestForegroundPermissionsAsync: jest.fn().mockResolvedValue({ status: 'granted' }),
-  getCurrentPositionAsync: jest.fn().mockResolvedValue({
-    coords: { latitude: 37.7749, longitude: -122.4194 },
-  }),
-}));
-
-// Mock expo-notifications
-jest.mock('expo-notifications', () => ({
-  setNotificationChannelAsync: jest.fn(),
-  getPermissionsAsync: jest.fn().mockResolvedValue({ status: 'granted' }),
-  requestPermissionsAsync: jest.fn().mockResolvedValue({ status: 'granted' }),
-  getExpoPushTokenAsync: jest.fn().mockResolvedValue({ data: 'mock-expo-push-token' }),
-  AndroidImportance: { MAX: 4 },
-}));
-
-// Mock safe-area-context
-jest.mock('react-native-safe-area-context', () => ({
-  SafeAreaProvider: ({ children }) => children,
-}));
-
-// Mock @shopify/restyle
-jest.mock('@shopify/restyle', () => ({
-  ThemeProvider: ({ children }) => children,
-  createTheme: jest.fn().mockReturnValue({}),
-}));
-
-// Mock the theme
-jest.mock('../app/stylesheets/theme', () => ({
-  theme: {},
-}));
-
-// Mock NavigationContainer
-jest.mock('@react-navigation/native', () => {
-  const actualNav = jest.requireActual('@react-navigation/native');
-  return {
-    ...actualNav,
-    useNavigation: jest.fn().mockReturnValue({
-      navigate: jest.fn(),
-      dispatch: jest.fn(),
-    }),
-    useRoute: jest.fn().mockReturnValue({
-      params: {},
-    }),
-    NavigationContainer: mockNavigationContainer,
-    createNavigationContainerRef: jest.fn().mockReturnValue({
-      current: {
-        navigate: jest.fn(),
-        dispatch: jest.fn(),
-      },
-    }),
-  };
-});
-
-// Mock MainTabs component with mockMainTabs prefix
-jest.mock('../app/components/MainTabs', () => mockMainTabs);
-
-// Mock LogIn component with mockLogin prefix
-jest.mock('../app/components/LogIn', () => mockLogin);
-
-// Create a global reference to the mocked NavigationContainer with mock prefix
-// eslint-disable-next-line no-unused-vars
-const mockNavigationContainerData = {
-  linking: null
+// --- Test Data ---
+const mockSetAlert = jest.fn();
+const mockWeather = { lat: 40.7128, lon: -74.006 };
+const mockUser = {
+  sub: 'user123',
+  nickname: 'testuser',
+  name: 'Test User',
+  email: 'test@example.com',
+};
+const mockAlert = {
+  title: 'Test Alert',
+  severity: 'Warning',
+  description: 'Test Description',
+  effective_local: '2024-02-27T12:00:00',
+  expires_local: '2024-02-28T12:00:00',
+  regions: ['Test Region'],
+  uri: 'https://test.com',
 };
 
-// Mock native stack navigator
-jest.mock('@react-navigation/native-stack', () => {
-  const mockNavigator = ({ children, initialRouteName: _initialRouteName, screenOptions: _screenOptions }) => children;
-  const mockScreen = ({ name: _name, component: Component }) => {
-    return Component ? <Component /> : null;
-  };
-  
-  return {
-    createNativeStackNavigator: jest.fn().mockReturnValue({
-      Navigator: mockNavigator,
-      Screen: mockScreen,
-    }),
-  };
-});
-
-// Clean up mocks and clear cache between tests
-beforeEach(() => {
-  jest.clearAllMocks();
-  mockReactNavigation.NavigationContainer.mock.calls = [];
-  
-  // Setup mock implementations for the test
-  mockMainTabs.mockImplementation(() => React.createElement(View, { testID: 'main-screen' }));
-  mockLogin.mockImplementation(() => React.createElement(View, { testID: 'login-screen' }));
-  mockNavigationContainer.mockImplementation((props) => {
-    mockReactNavigation.NavigationContainer.mock.calls.push([props]);
-    return React.createElement(View, { testID: 'navigation-container' }, props.children);
-  });
-});
-
-describe('App Component', () => {
-  // Test that App renders without crashing
-  test('renders without crashing', () => {
-    const { getByTestId } = render(React.createElement(MockApp));
-    expect(getByTestId('app-root')).toBeTruthy();
-  });
-
-  // Test that App properly handles deep linking
-  test('initializes with correct deep linking configuration', () => {
-    render(React.createElement(MockApp));
-    // This test is passing if it doesn't throw an error
-  });
-
-  // Test that switching between authenticated and unauthenticated states works
-  test('renders correct screen based on auth state', () => {
-    // Set up context mock with authentication state
-    const { useAppContext } = require('../app/context/AppContext');
-    
-    // Test with unauthenticated state first
+// --- AlertCard Tests ---
+describe('AlertCard Component', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
     useAppContext.mockReturnValue({
-      user: null,
-      BASE_URL: 'http://mock-api-url.com',
+      weather: mockWeather,
+      weatherCoords: { latitude: 40.7128, longitude: -74.006 },
+      BASE_URL: 'https://api.example.com',
+      alert: null,
+      setAlert: mockSetAlert,
+      user: mockUser,
+      authToken: 'mock-token',
+      expoPushToken: 'mock-expo-token',
     });
-    
-    const { getByTestId, rerender } = render(React.createElement(MockApp));
-    expect(getByTestId('login-screen')).toBeTruthy();
-    
-    // Change to authenticated state
-    useAppContext.mockReturnValue({
-      user: { id: '1', name: 'Test User' },
-      BASE_URL: 'http://mock-api-url.com',
-    });
-    
-    // Re-render with the new state
-    rerender(React.createElement(MockApp));
-    expect(getByTestId('main-screen')).toBeTruthy();
   });
 
-  // Test that the linking configuration is correctly set up
-  test('sets up deep linking with the correct configuration', () => {
-    // This test is just to verify the component doesn't throw errors
-    // The actual linking configuration is tested in integration tests
-    expect(() => {
-      render(React.createElement(MockApp));
-    }).not.toThrow();
+  it('renders without alerts when no alert is present', () => {
+    const { queryByText, getByTestId } = render(<AlertCard />);
+    // Assuming that if no alert is present, a "No alerts available" message is not shown
+    expect(queryByText('No alerts available')).toBeNull();
+    expect(getByTestId('button')).toBeTruthy();
   });
-}); 
+
+  it('renders alert card when alert is present', async () => {
+    useAppContext.mockReturnValue({
+      weather: mockWeather,
+      alert: mockAlert,
+      setAlert: mockSetAlert,
+      user: mockUser,
+      BASE_URL: 'https://api.example.com',
+      authToken: 'mock-token',
+      expoPushToken: 'mock-expo-token',
+    });
+    const { getByTestId } = render(<AlertCard />);
+    await waitFor(() => {
+      expect(getByTestId('card-title-text').props.children).toBe(mockAlert.title);
+    });
+  });
+
+  it('opens modal when alert card is pressed', async () => {
+    useAppContext.mockReturnValue({
+      weather: mockWeather,
+      alert: mockAlert,
+      setAlert: mockSetAlert,
+      user: mockUser,
+      BASE_URL: 'https://api.example.com',
+      authToken: 'mock-token',
+      expoPushToken: 'mock-expo-token',
+    });
+    const { getByTestId, queryByTestId } = render(<AlertCard />);
+    await waitFor(() => {
+      expect(getByTestId('card-title-text').props.children).toBe(mockAlert.title);
+    });
+    await act(async () => {
+      fireEvent.press(getByTestId('card-title-text'));
+    });
+    expect(queryByTestId('modal')).toBeTruthy();
+  });
+
+  it('opens external link when "View Official Alert" is pressed', async () => {
+    useAppContext.mockReturnValue({
+      weather: mockWeather,
+      alert: mockAlert,
+      setAlert: mockSetAlert,
+      user: mockUser,
+      BASE_URL: 'https://api.example.com',
+      authToken: 'mock-token',
+      expoPushToken: 'mock-expo-token',
+    });
+    const { getByTestId, getByText } = render(<AlertCard />);
+    await waitFor(() => {
+      expect(getByTestId('card-title-text').props.children).toBe(mockAlert.title);
+    });
+    await act(async () => {
+      fireEvent.press(getByTestId('card-title-text'));
+    });
+    // Simulate pressing the "View Official Alert" button inside the modal.
+    await act(async () => {
+      fireEvent.press(getByText('View Official Alert'));
+    });
+    expect(Linking.openURL).toHaveBeenCalledWith(mockAlert.uri);
+  });
+
+  it('fetches alerts when weather data is available', async () => {
+    const mockResponse = {
+      ok: true,
+      json: jest.fn().mockResolvedValue({ alerts: [mockAlert] }),
+    };
+    global.fetch.mockResolvedValueOnce(mockResponse);
+    render(<AlertCard />);
+    await waitFor(() => {
+      expect(mockSetAlert).toHaveBeenCalledWith(mockAlert);
+    });
+  });
+
+  it('sets dummy alert when "Use Dummy Alert" button is pressed', async () => {
+    const { getByText } = render(<AlertCard />);
+    await act(async () => {
+      fireEvent.press(getByText('Use Dummy Alert'));
+    });
+    expect(mockSetAlert).toHaveBeenCalled();
+    const dummyAlert = mockSetAlert.mock.calls[0][0];
+    expect(dummyAlert).toHaveProperty('description');
+    expect(dummyAlert).toHaveProperty('severity');
+    expect(dummyAlert).toHaveProperty('title');
+  });
+
+  it('handles API error correctly', async () => {
+    const error = new Error('API Error');
+    global.fetch.mockRejectedValueOnce(error);
+    const originalConsoleLog = console.log;
+    const mockLog = jest.fn();
+    console.log = mockLog;
+    render(<AlertCard />);
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalled();
+      expect(mockLog).toHaveBeenCalledWith('Failed to fetch alerts:', error);
+    });
+    console.log = originalConsoleLog;
+  });
+
+  it('handles missing weather data gracefully', async () => {
+    useAppContext.mockReturnValue({
+      weather: null,
+      alert: null,
+      setAlert: mockSetAlert,
+    });
+    const originalConsoleLog = console.log;
+    const mockLog = jest.fn();
+    console.log = mockLog;
+    render(<AlertCard />);
+    await waitFor(() => {
+      expect(mockLog).toHaveBeenCalledWith('Weather context not available or missing lat/lon');
+      expect(global.fetch).not.toHaveBeenCalled();
+    });
+    console.log = originalConsoleLog;
+  });
+
+  it('closes modal when "Close" button is pressed', async () => {
+    useAppContext.mockReturnValue({
+      weather: mockWeather,
+      alert: mockAlert,
+      setAlert: mockSetAlert,
+      user: mockUser,
+      BASE_URL: 'https://api.example.com',
+      authToken: 'mock-token',
+      expoPushToken: 'mock-expo-token',
+    });
+    const { getByTestId, queryByTestId, getByText } = render(<AlertCard />);
+    await waitFor(() => {
+      expect(getByTestId('card-title-text').props.children).toBe(mockAlert.title);
+    });
+    await act(async () => {
+      fireEvent.press(getByTestId('card-title-text'));
+    });
+    expect(queryByTestId('modal')).toBeTruthy();
+    await act(async () => {
+      fireEvent.press(getByText('Close'));
+    });
+    expect(queryByTestId('modal')).toBeNull();
+  });
+
+  it('displays alert information correctly in the modal', async () => {
+    useAppContext.mockReturnValue({
+      weather: mockWeather,
+      alert: mockAlert,
+      setAlert: mockSetAlert,
+      user: mockUser,
+      BASE_URL: 'https://api.example.com',
+      authToken: 'mock-token',
+      expoPushToken: 'mock-expo-token',
+    });
+    const { getByTestId, getByText, getAllByText } = render(<AlertCard />);
+    await waitFor(() => {
+      expect(getByTestId('card-title-text').props.children).toBe(mockAlert.title);
+    });
+    await act(async () => {
+      fireEvent.press(getByTestId('card-title-text'));
+    });
+    const modal = getByTestId('modal');
+    expect(modal).toBeTruthy();
+    const titleElements = getAllByText(mockAlert.title);
+    expect(titleElements.length).toBeGreaterThan(0);
+    expect(getByText('Close')).toBeTruthy();
+    expect(getByText('View Official Alert')).toBeTruthy();
+  });
+});

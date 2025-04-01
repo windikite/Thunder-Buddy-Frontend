@@ -1,89 +1,78 @@
 /* global describe, it, expect, jest, beforeEach, afterEach */
 import React from 'react';
-import { render, act } from '@testing-library/react-native';
+import { act, waitFor } from '@testing-library/react-native';
+import { render } from './jest-utility';
 import AuthRedirect from '../app/components/AuthRedirect';
 import { useAppContext } from '../app/context/AppContext';
 import jwt_decode from 'jwt-decode';
 
-// Mock environment variables
+// --- Set environment variables for auth configuration ---
 process.env = {
   ...process.env,
   AUTH_DOMAIN: 'test-domain.example.com',
-  CLIENT_ID: 'test-client-id'
+  CLIENT_ID: 'test-client-id',
 };
 
-// Mock Platform
+// --- Mock Platform for mobile scenario ---
 jest.mock('react-native', () => ({
   Platform: {
     OS: 'ios',
   },
 }));
 
-// Mock navigation
+// --- Mock navigation hooks ---
 const mockNavigate = jest.fn();
 let mockRouteParams = {
   code: 'test_code',
   codeVerifier: 'test_verifier',
 };
-
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: mockNavigate }),
-  useRoute: () => ({
-    params: mockRouteParams,
-  }),
+  useRoute: () => ({ params: mockRouteParams }),
 }));
 
-// Mock jwt_decode
+// --- Mock jwt_decode ---
 jest.mock('jwt-decode');
 
-// Mock fetch
-global.fetch = jest.fn();
-
-// Mock AuthSession
+// --- Mock expo-auth-session functions ---
 jest.mock('expo-auth-session', () => ({
   makeRedirectUri: jest.fn(() => 'test_redirect_uri'),
   getRedirectUrl: jest.fn(() => ({ codeVerifier: 'test_verifier' })),
 }));
 
-// Mock AppContext
+// --- Mock AppContext ---
 jest.mock('../app/context/AppContext', () => ({
   useAppContext: jest.fn(),
 }));
 
+// --- Setup global fetch ---
+global.fetch = jest.fn();
+
+// --- Test suite for AuthRedirect ---
 describe('AuthRedirect Component', () => {
   const mockUserData = { email: 'test@example.com', sub: 'test_sub' };
-  let mockSetUser;
-  let mockSetAuthToken;
-  let mockUser;
-  let originalWindow;
-  let originalConsoleError;
+  let mockSetUser, mockSetAuthToken;
+  let originalWindow, originalConsoleError;
 
   beforeEach(() => {
     jest.clearAllMocks();
-    // Mock console.error
+    // Mock console.error so we can test error logging without polluting output.
     originalConsoleError = console.error;
     console.error = jest.fn();
 
-    mockUser = null;
-    mockSetUser = jest.fn(newUser => {
-      mockUser = newUser;
-    });
+    // Reset mocks for AppContext setters.
+    mockSetUser = jest.fn();
     mockSetAuthToken = jest.fn();
 
-    mockRouteParams = {
-      code: 'test_code',
-      codeVerifier: 'test_verifier',
-    };
+    // For mobile scenario, ensure route.params has code.
+    mockRouteParams = { code: 'test_code', codeVerifier: 'test_verifier' };
 
-    // Save original window object
+    // Save and mock the global window object for web scenario.
     originalWindow = global.window;
-    // Mock window object
     global.window = {
       location: {
         search: '?code=test_code&code_verifier=test_verifier',
-        history: {
-          replaceState: jest.fn(),
-        },
+        history: { replaceState: jest.fn() },
       },
     };
 
@@ -95,38 +84,35 @@ describe('AuthRedirect Component', () => {
       })
     );
 
-    // Mock useAppContext with all required values
+    // Default AppContext mock: user not set.
     useAppContext.mockImplementation(() => ({
-      user: mockUser,
+      user: null,
       setUser: mockSetUser,
       setAuthToken: mockSetAuthToken,
     }));
 
-    // Set up jest fake timers
+    // Use fake timers for async flows.
     jest.useFakeTimers();
   });
 
   afterEach(() => {
-    // Restore original window object
     global.window = originalWindow;
-    // Restore original console.error
     console.error = originalConsoleError;
-    // Restore real timers
     jest.useRealTimers();
   });
 
   it('handles mobile auth code from route params', async () => {
+    // Mobile: route.params exists.
+    mockRouteParams = { code: 'test_code', codeVerifier: 'test_verifier' };
+    useAppContext.mockImplementation(() => ({
+      user: null,
+      setUser: mockSetUser,
+      setAuthToken: mockSetAuthToken,
+    }));
     render(<AuthRedirect />);
-
-    // Allow promises to resolve and run timers
-    await act(async () => {
-      jest.runAllTimers();
-    });
-
-    // Force a second update
-    await act(async () => {
-      jest.runAllTimers();
-    });
+    await act(async () => { jest.runAllTimers(); });
+    // Force a second update if needed.
+    await act(async () => { jest.runAllTimers(); });
 
     expect(mockSetUser).toHaveBeenCalledWith(mockUserData);
     expect(mockSetAuthToken).toHaveBeenCalledWith('test_token');
@@ -134,17 +120,17 @@ describe('AuthRedirect Component', () => {
   });
 
   it('handles web auth code from URL', async () => {
+    // Web: no route.params, but URL contains auth code.
+    mockRouteParams = {};
+    global.window.location.search = '?code=test_code&code_verifier=test_verifier';
+    useAppContext.mockImplementation(() => ({
+      user: null,
+      setUser: mockSetUser,
+      setAuthToken: mockSetAuthToken,
+    }));
     render(<AuthRedirect />);
-
-    // Allow promises to resolve and run timers
-    await act(async () => {
-      jest.runAllTimers();
-    });
-
-    // Force a second update
-    await act(async () => {
-      jest.runAllTimers();
-    });
+    await act(async () => { jest.runAllTimers(); });
+    await act(async () => { jest.runAllTimers(); });
 
     expect(mockSetUser).toHaveBeenCalledWith(mockUserData);
     expect(mockSetAuthToken).toHaveBeenCalledWith('test_token');
@@ -158,18 +144,9 @@ describe('AuthRedirect Component', () => {
         text: () => Promise.resolve('Token exchange failed'),
       })
     );
-
     render(<AuthRedirect />);
-
-    // Allow promises to resolve and run timers
-    await act(async () => {
-      jest.runAllTimers();
-    });
-
-    // Force a second update
-    await act(async () => {
-      jest.runAllTimers();
-    });
+    await act(async () => { jest.runAllTimers(); });
+    await act(async () => { jest.runAllTimers(); });
 
     expect(console.error).toHaveBeenCalledWith(
       'Error during auth redirect:',
@@ -182,39 +159,18 @@ describe('AuthRedirect Component', () => {
   it('handles missing auth code', async () => {
     mockRouteParams = {};
     global.window.location.search = '';
-
     render(<AuthRedirect />);
-
-    // Allow promises to resolve and run timers
-    await act(async () => {
-      jest.runAllTimers();
-    });
-
-    // Force a second update
-    await act(async () => {
-      jest.runAllTimers();
-    });
-
+    await act(async () => { jest.runAllTimers(); });
+    await act(async () => { jest.runAllTimers(); });
     expect(mockSetUser).toHaveBeenCalledWith(null);
     expect(mockNavigate).toHaveBeenCalledWith('LogIn');
   });
 
   it('handles network error during token exchange', async () => {
-    global.fetch.mockImplementationOnce(() =>
-      Promise.reject(new Error('Network error'))
-    );
-
+    global.fetch.mockImplementationOnce(() => Promise.reject(new Error('Network error')));
     render(<AuthRedirect />);
-
-    // Allow promises to resolve and run timers
-    await act(async () => {
-      jest.runAllTimers();
-    });
-
-    // Force a second update
-    await act(async () => {
-      jest.runAllTimers();
-    });
+    await act(async () => { jest.runAllTimers(); });
+    await act(async () => { jest.runAllTimers(); });
 
     expect(console.error).toHaveBeenCalledWith(
       'Error during auth redirect:',
@@ -225,26 +181,15 @@ describe('AuthRedirect Component', () => {
   });
 
   it('navigates to Home when user is already set', async () => {
-    // Set the mockUser before rendering
-    mockUser = mockUserData;
+    // Pre-set the user in context.
     useAppContext.mockImplementation(() => ({
-      user: mockUser,
+      user: mockUserData,
       setUser: mockSetUser,
       setAuthToken: mockSetAuthToken,
     }));
-
     render(<AuthRedirect />);
-
-    // Allow promises to resolve and run timers
-    await act(async () => {
-      jest.runAllTimers();
-    });
-
-    // Force a second update
-    await act(async () => {
-      jest.runAllTimers();
-    });
-
+    await act(async () => { jest.runAllTimers(); });
+    await act(async () => { jest.runAllTimers(); });
     expect(mockNavigate).toHaveBeenCalledWith('Home');
   });
 });

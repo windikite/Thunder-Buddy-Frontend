@@ -1,27 +1,24 @@
 import React from 'react';
-import { render } from '@testing-library/react-native';
-import { QueryClient, QueryClientProvider } from 'react-query';
-import { NavigationContainer } from '@react-navigation/native';
-import { ThemeProvider } from '@shopify/restyle';
-import { theme } from '../app/stylesheets/theme';
-import { useAppContext } from '../app/context/AppContext';
+import { fireEvent } from '@testing-library/react-native';
+import { render } from './jest-utility';
 import Social from '../app/components/Social';
+import { useAppContext } from '../app/context/AppContext';
 
+// --- Mock AppContext ---
 jest.mock('../app/context/AppContext', () => ({
   useAppContext: jest.fn(),
 }));
 
+// --- Mock child components ---
 jest.mock('../app/components/ContactList', () => 'MockContactList');
 jest.mock('../app/components/ContactSearch', () => 'MockContactSearch');
+jest.mock('../app/components/GroupList', () => 'MockGroupList');
 
-const renderWithProviders = (ui) =>
-  render(
-    <QueryClientProvider client={new QueryClient()}>
-      <ThemeProvider theme={theme}>
-        <NavigationContainer>{ui}</NavigationContainer>
-      </ThemeProvider>
-    </QueryClientProvider>
-  );
+// --- Mock navigation ---
+const mockNavigate = jest.fn();
+jest.mock('@react-navigation/native', () => ({
+  useNavigation: () => ({ navigate: mockNavigate }),
+}));
 
 describe('Social Component', () => {
   beforeEach(() => {
@@ -32,10 +29,19 @@ describe('Social Component', () => {
     });
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
 
   it('renders Create Group button', () => {
-    const { getByText } = renderWithProviders(<Social />);
+    const { getByText } = render(<Social />);
     expect(getByText('Create Group')).toBeTruthy();
+  });
+
+  it('navigates to GroupManager when Create Group button is pressed', () => {
+    const { getByText } = render(<Social />);
+    const button = getByText('Create Group');
+    fireEvent.press(button);
+    expect(mockNavigate).toHaveBeenCalledWith('GroupManager');
   });
 });
