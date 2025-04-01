@@ -36,7 +36,7 @@ function MockWeatherCardImpl() {
         windSpeed: 5,
         humidity: 60
       });
-    }, 500);
+    }, 100);
   }, []);
 
   const handleFetchWeather = () => {
