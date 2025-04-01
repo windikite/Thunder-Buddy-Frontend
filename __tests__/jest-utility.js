@@ -1,8 +1,6 @@
 // jest-utility.js
 import React from 'react';
 import { render } from '@testing-library/react-native';
-import { mockTheme } from './mocks/theme';
-import { ThemeContext } from '@shopify/restyle';
 import { Linking } from 'react-native';
 import { mockWeatherData, mockAlertData, mockUserData } from './mocks/weatherData';
 

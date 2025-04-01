@@ -1,14 +1,12 @@
-/* global describe, it, expect, jest, beforeEach, afterEach */
+/* global describe, it, expect, jest, beforeEach */
 import React from 'react';
 import { render } from './jest-utility';
 import { Linking } from 'react-native';
 import { useAppContext } from '../app/context/AppContext';
+import AlertCard from '../app/components/AlertCard';
 
 // Mock the AlertCard component
 jest.mock('../app/components/AlertCard', () => () => 'MockAlertCard');
-
-// Import after mocking
-import AlertCard from '../app/components/AlertCard';
 
 // --- Mocks for App Context ---
 jest.mock('../app/context/AppContext', () => ({

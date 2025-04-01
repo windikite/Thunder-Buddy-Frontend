@@ -1,5 +1,4 @@
 /* eslint-env jest */
-import React from 'react';
 
 // Mock the config module
 jest.mock('../../app/config', () => ({

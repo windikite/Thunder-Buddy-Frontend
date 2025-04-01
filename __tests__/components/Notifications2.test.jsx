@@ -1,6 +1,6 @@
 /* eslint-env jest */
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react-native';
+import { render, screen } from '@testing-library/react-native';
 import { Text, View, TouchableOpacity } from 'react-native';
 
 // Create a simple mock component
@@ -60,9 +60,6 @@ jest.mock('../../app/queries', () => ({
 
 // Use the mocked component directly in tests
 describe('Notifications Component', () => {
-  const mockAccept = jest.fn();
-  const mockReject = jest.fn();
-  
   beforeEach(() => {
     jest.clearAllMocks();
   });

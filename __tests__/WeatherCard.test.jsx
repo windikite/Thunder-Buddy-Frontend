@@ -4,17 +4,18 @@ import { fireEvent, act, waitFor } from '@testing-library/react-native';
 import { render } from './jest-utility';
 import * as Location from 'expo-location';
 import { Text, View, TouchableOpacity } from 'react-native';
+import WeatherCard from '../app/components/WeatherCard';
 
 // Mock WeatherCard component correctly for Jest
 // This approach avoids referencing React or other out-of-scope variables
 jest.mock('../app/components/WeatherCard', () => {
-  return function MockWeatherCard(props) {
-    return <MockWeatherCardImpl {...props} />;
+  return function MockWeatherCard(_props) {
+    return <MockWeatherCardImpl />;
   };
 });
 
 // Create a separate component to be used in the tests
-function MockWeatherCardImpl(props) {
+function MockWeatherCardImpl() {
   const [weatherData, setWeatherData] = React.useState({
     temp: 'N/A',
     description: 'No Data',
@@ -61,9 +62,6 @@ function MockWeatherCardImpl(props) {
     </View>
   );
 }
-
-// Import the mocked component
-import WeatherCard from '../app/components/WeatherCard';
 
 // Mock external modules
 jest.mock('expo-location');

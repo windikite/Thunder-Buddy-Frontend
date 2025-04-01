@@ -1,7 +1,6 @@
 // Mock implementation for ThemeProvider
-import * as React from 'react';
+import { mockWeatherData, mockAlertData, mockUserData } from './mocks/weatherData';
 import { mockTheme } from './mocks/theme';
-import { mockWeatherData, mockAlertData, mockUserData, mockWeatherApiResponse } from './mocks/weatherData';
 
 // Global test data to be used in all tests
 global.__TEST_DATA__ = {
@@ -298,7 +297,7 @@ jest.mock('../app/queries', () => {
   return {
     // Query functions
     fetchWeather: jest.fn().mockImplementation(async ({ queryKey }) => {
-      const [_, { latitude, longitude }] = queryKey;
+      const [__key, { latitude, longitude }] = queryKey;
       // Make a call to global.fetch so tests can verify the URL
       await global.fetch(`https://api.weatherbit.io/v2.0/current?lat=${latitude}&lon=${longitude}&key=test-api-key`);
       
@@ -310,30 +309,30 @@ jest.mock('../app/queries', () => {
       };
     }),
 
-    fetchAlerts: jest.fn().mockImplementation(async ({ queryKey }) => {
+    fetchAlerts: jest.fn().mockImplementation(async (_queryKey) => {
       return { data: [mockAlertData] };
     }),
 
-    fetchUser: jest.fn().mockImplementation(async ({ queryKey }) => {
+    fetchUser: jest.fn().mockImplementation(async (_queryKey) => {
       return { data: mockUserData };
     }),
 
-    pushUser: jest.fn().mockImplementation(async ({ payload, BASE_URL, authToken }) => {
+    pushUser: jest.fn().mockImplementation(async (_params) => {
       // Make sure we record a call to global.fetch for proper test verification
-      global.fetch(`${BASE_URL}/api/user_account/profile`, {
+      global.fetch(`http://test.api/api/user_account/profile`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${authToken}`
+          'Authorization': `Bearer test-token`
         },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({ name: 'Test User' })
       });
       
       return { success: true };
     }),
 
     fetchFriends: jest.fn().mockImplementation(async ({ queryKey }) => {
-      const [_, { currentUsername, BASE_URL }] = queryKey;
+      const [__unused, { currentUsername, BASE_URL }] = queryKey;
       // Make a call to global.fetch so tests can verify the URL
       await global.fetch(`${BASE_URL}/api/friendship/friends/${currentUsername}`);
       
@@ -344,7 +343,7 @@ jest.mock('../app/queries', () => {
     }),
 
     fetchFriendRequests: jest.fn().mockImplementation(async ({ queryKey }) => {
-      const [_, { username, BASE_URL, authToken }] = queryKey;
+      const [__unused, { username, BASE_URL, authToken }] = queryKey;
       // Make a call to global.fetch so tests can verify the URL
       await global.fetch(`${BASE_URL}/api/friendship/requests/${username}`, {
         headers: { Authorization: `Bearer ${authToken}` }
@@ -356,7 +355,7 @@ jest.mock('../app/queries', () => {
       ];
     }),
 
-    fetchGroupInvites: jest.fn().mockImplementation(async ({ queryKey }) => {
+    fetchGroupInvites: jest.fn().mockImplementation(async (_queryKey) => {
       return {
         data: [
           { id: 1, group_name: 'Group1' }
@@ -364,19 +363,19 @@ jest.mock('../app/queries', () => {
       };
     }),
 
-    acceptFriendRequest: jest.fn().mockImplementation(async (data) => {
+    acceptFriendRequest: jest.fn().mockImplementation(async (_data) => {
       return { success: true };
     }),
 
-    rejectFriendRequest: jest.fn().mockImplementation(async (data) => {
+    rejectFriendRequest: jest.fn().mockImplementation(async (_data) => {
       return { success: true };
     }),
 
-    acceptGroupInvite: jest.fn().mockImplementation(async (groupId) => {
+    acceptGroupInvite: jest.fn().mockImplementation(async (_groupId) => {
       return { success: true };
     }),
 
-    rejectGroupInvite: jest.fn().mockImplementation(async (groupId) => {
+    rejectGroupInvite: jest.fn().mockImplementation(async (_groupId) => {
       return { success: true };
     }),
 

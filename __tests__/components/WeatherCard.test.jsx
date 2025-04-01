@@ -2,6 +2,7 @@ import React from 'react';
 import { render } from '@testing-library/react-native';
 import { useAppContext } from '../../app/context/AppContext';
 import { pushUser } from '../../app/queries';
+import WeatherCard from '../../app/components/WeatherCard';
 
 // Mock the WeatherCard component instead of using the actual component
 jest.mock('../../app/components/WeatherCard', () => {
@@ -22,9 +23,6 @@ jest.mock('../../app/context/AppContext', () => ({
 jest.mock('../../app/queries', () => ({
   pushUser: jest.fn(() => Promise.resolve({ success: true })),
 }));
-
-// Import the mocked component
-import WeatherCard from '../../app/components/WeatherCard';
 
 describe('WeatherCard Component', () => {
   // Setup default mock values

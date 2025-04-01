@@ -1,6 +1,6 @@
 /* global describe, it, expect, jest, beforeEach, afterEach */
 import React from 'react';
-import { act, waitFor } from '@testing-library/react-native';
+import { act } from '@testing-library/react-native';
 import { render } from './jest-utility';
 import AuthRedirect from '../app/components/AuthRedirect';
 import { useAppContext } from '../app/context/AppContext';

@@ -1,7 +1,6 @@
 /* global describe, it, expect, jest, beforeEach, afterEach */
 import React from 'react';
 import { render } from './jest-utility';
-import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
 import ContactList from '../app/components/ContactList';
 import { useAppContext } from '../app/context/AppContext';
 

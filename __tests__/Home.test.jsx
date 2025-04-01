@@ -1,8 +1,7 @@
 /* global describe, it, expect, jest, beforeEach, afterEach */
 import React from 'react';
-import { waitFor, fireEvent } from '@testing-library/react-native';
+import { waitFor } from '@testing-library/react-native';
 import { render } from './jest-utility';
-import { beforeEach, afterEach } from '@jest/globals';
 import { useAppContext } from '../app/context/AppContext';
 import Home from '../app/components/Home';
 

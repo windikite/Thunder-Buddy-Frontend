@@ -2,7 +2,7 @@ import { mockWeatherData, mockAlertData, mockUserData } from './weatherData';
 
 // Mock query functions
 export const fetchWeather = jest.fn().mockImplementation(async ({ queryKey }) => {
-  const [_key, { latitude, longitude }] = queryKey;
+  const [__key, __queryKeyData] = queryKey;
   return {
     data: [{
       temp: mockWeatherData.temperature,
@@ -17,19 +17,19 @@ export const fetchWeather = jest.fn().mockImplementation(async ({ queryKey }) =>
   };
 });
 
-export const fetchAlerts = jest.fn().mockImplementation(async ({ queryKey }) => {
+export const fetchAlerts = jest.fn().mockImplementation(async (_queryKey) => {
   return { data: [mockAlertData] };
 });
 
-export const fetchUser = jest.fn().mockImplementation(async ({ queryKey }) => {
+export const fetchUser = jest.fn().mockImplementation(async (_queryKey) => {
   return { data: mockUserData };
 });
 
-export const pushUser = jest.fn().mockImplementation(async (params) => {
+export const pushUser = jest.fn().mockImplementation(async (_params) => {
   return { success: true };
 });
 
-export const fetchFriends = jest.fn().mockImplementation(async ({ queryKey }) => {
+export const fetchFriends = jest.fn().mockImplementation(async (_queryKey) => {
   return { 
     data: [
       { username: 'friend1', displayName: 'Friend One' },
@@ -38,7 +38,7 @@ export const fetchFriends = jest.fn().mockImplementation(async ({ queryKey }) =>
   };
 });
 
-export const fetchFriendRequests = jest.fn().mockImplementation(async ({ queryKey }) => {
+export const fetchFriendRequests = jest.fn().mockImplementation(async (_queryKey) => {
   return {
     data: [
       { senderUsername: 'user1', friendUsername: 'testUser' }
@@ -46,7 +46,7 @@ export const fetchFriendRequests = jest.fn().mockImplementation(async ({ queryKe
   };
 });
 
-export const fetchGroupInvites = jest.fn().mockImplementation(async ({ queryKey }) => {
+export const fetchGroupInvites = jest.fn().mockImplementation(async (_queryKey) => {
   return {
     data: [
       { id: 1, group_name: 'Group1' }
@@ -54,19 +54,19 @@ export const fetchGroupInvites = jest.fn().mockImplementation(async ({ queryKey 
   };
 });
 
-export const acceptFriendRequest = jest.fn().mockImplementation(async (data) => {
+export const acceptFriendRequest = jest.fn().mockImplementation(async (_data) => {
   return { success: true };
 });
 
-export const rejectFriendRequest = jest.fn().mockImplementation(async (data) => {
+export const rejectFriendRequest = jest.fn().mockImplementation(async (_data) => {
   return { success: true };
 });
 
-export const acceptGroupInvite = jest.fn().mockImplementation(async (groupId) => {
+export const acceptGroupInvite = jest.fn().mockImplementation(async (_groupId) => {
   return { success: true };
 });
 
-export const rejectGroupInvite = jest.fn().mockImplementation(async (groupId) => {
+export const rejectGroupInvite = jest.fn().mockImplementation(async (_groupId) => {
   return { success: true };
 });
 
