@@ -31,7 +31,10 @@ module.exports = {
     'react/no-unknown-property': ['error', { 
       ignore: ['testID', 'onPress', 'onChangeText', 'onSubmitEditing'] 
     }], // Allow React Native specific props
-    'no-unused-vars': ['warn', { argsIgnorePattern: '^_' }], // Warn on unused variables, allow unused function args that start with _
+    'no-unused-vars': ['warn', { 
+      argsIgnorePattern: '^_',
+      varsIgnorePattern: '^_$' // Allow single underscore variable
+    }], // Warn on unused variables, allow unused vars/args that start with _
     'import/order': 'off', // Disable import order checking
     'sort-imports': 'off', // Disable sorting of import statements
     'react-hooks/exhaustive-deps': 'off', // Disable exhaustive dependencies warning

@@ -2,7 +2,7 @@ import { mockWeatherData, mockAlertData, mockUserData } from './weatherData';
 
 // Mock query functions
 export const fetchWeather = jest.fn().mockImplementation(async ({ queryKey }) => {
-  const [__key, __queryKeyData] = queryKey;
+  const _ = queryKey;
   return {
     data: [{
       temp: mockWeatherData.temperature,

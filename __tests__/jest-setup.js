@@ -297,7 +297,7 @@ jest.mock('../app/queries', () => {
   return {
     // Query functions
     fetchWeather: jest.fn().mockImplementation(async ({ queryKey }) => {
-      const [__key, { latitude, longitude }] = queryKey;
+      const [_, { latitude, longitude }] = queryKey;
       // Make a call to global.fetch so tests can verify the URL
       await global.fetch(`https://api.weatherbit.io/v2.0/current?lat=${latitude}&lon=${longitude}&key=test-api-key`);
       
@@ -332,7 +332,7 @@ jest.mock('../app/queries', () => {
     }),
 
     fetchFriends: jest.fn().mockImplementation(async ({ queryKey }) => {
-      const [__unused, { currentUsername, BASE_URL }] = queryKey;
+      const [_, { currentUsername, BASE_URL }] = queryKey;
       // Make a call to global.fetch so tests can verify the URL
       await global.fetch(`${BASE_URL}/api/friendship/friends/${currentUsername}`);
       
@@ -343,7 +343,7 @@ jest.mock('../app/queries', () => {
     }),
 
     fetchFriendRequests: jest.fn().mockImplementation(async ({ queryKey }) => {
-      const [__unused, { username, BASE_URL, authToken }] = queryKey;
+      const [_, { username, BASE_URL, authToken }] = queryKey;
       // Make a call to global.fetch so tests can verify the URL
       await global.fetch(`${BASE_URL}/api/friendship/requests/${username}`, {
         headers: { Authorization: `Bearer ${authToken}` }
