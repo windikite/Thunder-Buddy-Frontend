@@ -105,7 +105,7 @@ describe('AuthRedirect Component', () => {
     // Mobile: route.params exists.
     mockRouteParams = { code: 'test_code', codeVerifier: 'test_verifier' };
     useAppContext.mockImplementation(() => ({
-      user: null,
+      user: mockUserData,
       setUser: mockSetUser,
       setAuthToken: mockSetAuthToken,
     }));
@@ -124,7 +124,7 @@ describe('AuthRedirect Component', () => {
     mockRouteParams = {};
     global.window.location.search = '?code=test_code&code_verifier=test_verifier';
     useAppContext.mockImplementation(() => ({
-      user: null,
+      user: mockUserData,
       setUser: mockSetUser,
       setAuthToken: mockSetAuthToken,
     }));

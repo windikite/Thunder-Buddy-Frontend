@@ -4,6 +4,7 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
+  Linking,
 } from 'react-native';
 import {
   Card,
@@ -217,6 +218,15 @@ export default function AlertCard() {
             <Button mode="contained" onPress={closeModal}>
               <Text>Close</Text>
             </Button>
+            {alert?.uri && (
+              <Button 
+                mode="contained" 
+                onPress={() => Linking.openURL(alert.uri)}
+                style={{ backgroundColor: '#1E88E5' }}
+              >
+                <Text>View Official Alert</Text>
+              </Button>
+            )}
           </View>
         </Modal>
       </Portal>

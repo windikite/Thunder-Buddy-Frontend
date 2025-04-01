@@ -14,7 +14,7 @@
     "ios:local": "cross-env LOCAL_ENV=true expo run:ios",
     "ios:prod": "cross-env LOCAL_ENV=false expo run:ios",
     "test": "jest --watchAll \"(/__tests__/.*\\.(test|spec))\\.[jt]sx?$\"",
-    "test:ci": "jest --ci --coverage --passWithNoTests \"(/__tests__/.*\\.(test|spec))\\.[jt]sx?$\"",
+    "test:ci": "cross-env NODE_ENV=test jest --ci --coverage --passWithNoTests --runInBand --forceExit \"(/__tests__/.*\\.(test|spec))\\.[jt]sx?$\"",
     "test:no-watch": "jest --watchAll=false",
     "test:a11y": "jest __tests__/accessibility.test.tsx",
     "test:a11y:watch": "jest __tests__/accessibility.test.tsx --watch",

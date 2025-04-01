@@ -1,14 +1,18 @@
 module.exports = {
   preset: 'jest-expo',
-  setupFilesAfterEnv: ['<rootDir>/jest/setup.ts'],
+  setupFilesAfterEnv: [
+    '<rootDir>/jest/setup.ts',
+    '<rootDir>/__tests__/jest-setup.js'
+  ],
   transformIgnorePatterns: [
-    'node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@unimodules/.*|unimodules|sentry-expo|native-base|react-native-svg)'
+    'node_modules/(?!(jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@unimodules/.*|unimodules|sentry-expo|native-base|react-native-svg|@shopify/restyle)'
   ],
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
   testEnvironment: 'node',
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/$1',
-    '^@env$': '<rootDir>/__mocks__/@env.js'
+    '^@env$': '<rootDir>/__mocks__/@env.js',
+    '\\.(jpg|jpeg|png|gif|webp|svg)$': '<rootDir>/__mocks__/fileMock.js'
   },
   reporters: [
     'default',
@@ -51,5 +55,9 @@ module.exports = {
     '!**/config/**'
   ],
   coverageReporters: ['json', 'lcov', 'text', 'clover', 'html'],
-  coverageDirectory: '<rootDir>/coverage'
+  coverageDirectory: '<rootDir>/coverage',
+  globals: {
+    "__DEV__": true
+  },
+  setupFiles: ['<rootDir>/jest/environment.js']
 }; 
